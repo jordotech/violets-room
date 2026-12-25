@@ -50,23 +50,38 @@ for i in range(23):
   B(x+l/2,y,-.3,l-.04,D/23-.04,.6,random.choice(['c68a65','c9926f','bb805e','d19975']),.06);x+=l
 def wall(x,y,w,d):
  B(x,y,54,w,d,108,'f3dfc9');B(x,y,2.5,w+.9,d+.9,5,milk);B(x,y,107.1,w+.5,d+.5,2,milk)
-def door(y,w,right=False):
- x=W if right else 0;k=-1 if right else 1
- B(x,y,94.5,3,w,27,'f3dfc9')
- B(x,y,40.5,1.5,w,81,milk)
- for z,h in [(22,31),(60,32)]:B(x+k*.78,y,z,.45,w-9,h,'efdfd2',.1)
- for a in [-1,1]:B(x+k*1.6,y+a*w/2,41,1.4,3,82,milk)
- B(x+k*1.6,y,82,1.4,w+3,3,milk)
- L((x+k*2,y-w/2+4,37),(x+k*2,y-w/2+9,37),1,black)
- C1=E(x+k*1.6,y-w/2+4,37,2,3,3,black)
-group('WallNorth');wall(78.5,138.5,163,3)
+def bed_wall(door_width=32,corner_gap=4):
+ # Looking at the bed from the windows, the lever is on the left.
+ right=W-corner_gap
+ left=right-door_width
+ x=(left+right)/2
+ wall((left-3)/2,D+1.5,left+3,3)
+ wall((right+W+3)/2,D+1.5,corner_gap+3,3)
+ B(x,D+1.5,94.5,door_width,3,27,'f3dfc9')
+ B(x,D+1.5,107.1,door_width-.5,3.5,2,milk)
+ B(x,D+1,40.5,door_width,1.5,81,milk,n='Main entrance')
+ for z,h in [(18,25),(56,41)]:
+  B(x,D+.16,z,door_width-9,.3,h,'efdfd2',.12)
+ for edge in (left,right):
+  B(edge,D-.35,41,3,1.4,82,milk)
+ B(x,D-.35,82,door_width+3,1.4,3,milk)
+ for z in (10,40.5,71):
+  C(right-1.45,D-.98,z,.55,3.4,'b3a99b',n='Entry hinge')
+ E(left+4,D-.08,37,2.9,.85,2.9,black)
+ L((left+4,D,37),(left+4,D-2.1,37),1.05,black)
+ B(left+6.25,D-2.1,37,5.3,.82,.85,black,.32,n='Entry handle')
+ B(left-6,D-.14,47,4.6,.38,4.6,milk)
+ for dx in (-.9,.9):
+  B(left-6+dx,D-.44,47,.85,.4,1.9,'e1cfbb',.12)
+group('WallNorth')
+bed_wall()
 for i in range(17):
- x=25+i*6;z=65+13*((i-8)/8)**2
- if i:L((x-6,135,last),(x,135,z),.24,brown)
+ x=25+i*5.65;z=65+13*((i-8)/8)**2
+ if i:L((x-5.65,135,last),(x,135,z),.24,brown)
  if i%2:
   B(x,134.7,z-2,4,.4,5,milk);B(x,134.4,z-1.7,3,.3,3.5,random.choice([mauve,black,brown]))
  last=z
-group('WallEast');wall(158.5,48,3,96);wall(158.5,132.5,3,9);door(112,32,True)
+group('WallEast');wall(W+1.5,D/2,3,D)
 B(155,70,62,1.8,28,36,black)
 group('WallWest')
 wall(-1.5,10,3,20);wall(-1.5,110.5,3,53)
