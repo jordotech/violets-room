@@ -3,4 +3,16 @@
 body{margin:0;background:radial-gradient(ellipse,#ffefe0,#ecd1c8);color:#543340;font:15px system-ui;overflow:hidden}body.night{background:radial-gradient(ellipse,#443966,#17152c);color:white}header{position:absolute;top:4%;left:4%;pointer-events:none}h1{font:italic 40px Georgia;margin:0 0 6px}footer{position:absolute;bottom:4%;width:100%;display:flex;justify-content:center}nav{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0 12px}button{cursor:pointer;font:600 14px system-ui;padding:11px 16px;background:#fff8ee;border:0;border-radius:40px;color:#593843;box-shadow:0 2px 9px #38192214}button:hover{background:#ffdfde}button[aria-pressed=true]{background:#9a4162;color:white}#reset{position:absolute;right:4%;top:4%}@media(max-width:640px){button{font-size:12px;padding:10px}header{font-size:12px}h1{font-size:30px}}
 #loading{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center}canvas{display:block}nav{max-width:100%}
 @media(max-height:560px){h1{font-size:25px}header{font-size:12px}button{padding:8px 10px;font-size:12px}footer{bottom:2%}}
+footer,nav{pointer-events:none}
+button{pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+canvas,header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(pointer:coarse){
+ button{min-height:46px;min-width:46px}
+ nav{gap:7px}
+ footer{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(pointer:coarse) and (min-width:740px) and (max-width:1500px){
+ nav{display:grid;grid-template-columns:repeat(9,auto)}
+ nav button{padding:10px clamp(6px,calc(2.5vw - 13px),16px)}
+}
 </style><div id="loading" role="status">Opening Violet’s Room…</div><header><h1>Violet’s Room</h1>Drag to spin · Pinch or scroll to zoom</header><button id="reset">Reset view</button><footer><nav></nav></footer><script>

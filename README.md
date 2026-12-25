@@ -27,6 +27,8 @@ npm ci
 
 Set `BLENDER` to the Blender executable if it is installed outside the default macOS location. The build **overwrites** the saved scene, preview and published HTML. Save any manual Blender edits separately before running it.
 
+For touch controls, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
+
 The scene generator uses inches. Edit `scene/build.py` for layout, `scene/poster.py` for the lettering and shelf, `scene/pop_print.py` for the four-panel print, and `scene/gherkin.py` for the pickle. The script checks the closet, trundle, vanity, pickle and poster before bundling the viewer. The model and controls share object names in `scene/viewer.js`.
 
 The garland is modeled in `scene/garland.py`. The frame in `scene/hello.py` uses `assets/hello.png`. If you edit the vector artwork in `assets/hello.svg`, export it as a 1500 × 760 PNG before rebuilding.

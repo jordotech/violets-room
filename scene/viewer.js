@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {RoomControls,listenForTap,configureRoomOrbit} from './gestures.mjs'
 import {installStars} from './stars.js'
 import data from './room.glb'
 const loading=document.getElementById('loading')
@@ -9,8 +9,8 @@ window.addEventListener('error',loadError,{once:true})
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-150,150,150,-150,.1,2000),r=new T.WebGLRenderer({antialias:true,alpha:true})
 document.body.prepend(r.domElement)
 r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
-const orbit=new OrbitControls(cam,r.domElement),center=new T.Vector3(78,41,-68)
-orbit.target.copy(center);orbit.maxPolarAngle=1.47;orbit.minPolarAngle=.15;orbit.minZoom=.7;orbit.maxZoom=46
+const orbit=new RoomControls(cam,r.domElement),center=new T.Vector3(78,41,-68)
+orbit.target.copy(center);configureRoomOrbit(orbit)
 function view(x,z,zoom=1){orbit.target.copy(center);cam.position.copy(center).add(new T.Vector3(x,265,z));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update()}
 view(264,291)
 function resize(){const w=innerWidth,h=innerHeight;r.setSize(w,h);cam.right=139*Math.max(w/h,1);cam.left=-cam.right;cam.top=cam.right*h/w;cam.bottom=-cam.top;cam.updateProjectionMatrix()}
@@ -82,10 +82,7 @@ function pickControl(e){
   break
  }
 }
-let start
-r.domElement.addEventListener('pointerdown',e=>start=[e.clientX,e.clientY])
-r.domElement.addEventListener('pointerup',e=>{
- if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return
+listenForTap(r.domElement,e=>{
  const control=pickControl(e)
  if(control!==undefined)toggle(control)
 })
