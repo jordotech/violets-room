@@ -51,3 +51,14 @@ for pad in cushions:
  assert abs(min(p.z for p in points)-6)<.01 and max(p.x for p in points)<=16
  assert any(p.normal.z<-.99 for p in sides), 'Cushion must sit flat on the mat'
 print('Triangular cushion checks passed')
+
+bed=b.data.objects['Elora Twin']
+pillows=[o for o in bed.children if -37<o.location.x<-20 and o.location.z>23]
+assert len(pillows)==1, f'Expected one head pillow, found {len(pillows)}'
+pillow=pillows[0]
+assert pillow.dimensions.y>1.4*pillow.dimensions.x and abs(pillow.location.y)<.01
+assert set(pillow.data.materials)=={b.data.materials['fae4d4'],b.data.materials['ffe9da']}
+# Multiple raised quilt cells should be visible across the top of the pillow.
+ridge=sorted((v.co.y,v.co.z) for v in pillow.data.vertices if abs(v.co.x)<.01 and v.co.z>1)
+assert sum(a[1]<mid[1]>c[1] for a,mid,c in zip(ridge,ridge[1:],ridge[2:]))>=4
+print('Quilted pillow checks passed')

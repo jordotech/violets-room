@@ -126,10 +126,47 @@ B(0,0,12,75,45,6.5,mauve,1.3);B(40.5,0,9.5,6.25,46.5,19,mauve,3)
 B(-40.5,0,13,6.25,46.5,26,mauve,2)
 E(-40.5,0,24.25,6.25,46.5,46.5,mauve)
 B(0,0,19,75.5,38.5,9,milk,3)
-for i in [-1,1]:E(-27,i*9,26,18,19,7,'ffe9d7',.06*i)
-B(9,-1,25,56,43,5,'fae4d4',2.4);B(9,-21,21,56,5,11,'fae4d4',2)
+quilt_base,quilt_top='fae4d4','ffe9da'
+def quilted_pillow():
+ # Sew the two faces together along a narrow, pinched perimeter.
+ nx,ny=48,80
+ verts=[];faces=[]
+ for top in (True,False):
+  start=len(verts)
+  for j in range(ny+1):
+   v=2*j/ny-1
+   for i in range(nx+1):
+    u=2*i/nx-1
+    loft=((1-u**4)*(1-v**4))**.46
+    x=8.85*u*(1-.044*v**8)
+    y=14*v*(1-.048*u**8)
+    # Rounded quilt cells taper out at the edges. The underside rests on the mattress.
+    if top:
+     puff=abs(cos(1.5*pi*u)*cos(2.5*pi*v))**.62
+     z=.16-1.45*u+loft*(3.4+.87*puff)
+    else:
+     z=-.16-1.45*u*(1-loft)-3.4*loft
+    verts.append((x,y,z))
+    if i and j:
+     k=len(verts)-1
+     quad=(k-nx-2,k-nx-1,k,k-1)
+     faces.append(quad if top else quad[::-1])
+ stride=nx+1
+ rim=list(range(nx))+[j*stride+nx for j in range(ny)]
+ rim+=[ny*stride+i for i in range(nx,0,-1)]+[j*stride for j in range(ny,0,-1)]
+ for a,c in zip(rim,rim[1:]+rim[:1]):
+  faces.append((a,a+start,c+start,c))
+ m=b.data.meshes.new('Quilted pillow')
+ m.from_pydata(verts,[],faces)
+ m.materials.append(mat(quilt_base));m.materials.append(mat(quilt_top))
+ for f in m.polygons:
+  f.material_index=int(f.index<nx*ny)
+  f.use_smooth=True
+ obj('Head pillow',m,(-28,0,27),P)
+quilted_pillow()
+B(9,-1,25,56,43,5,quilt_base,2.4);B(9,-21,21,56,5,11,quilt_base,2)
 for i in range(9):
- for j in range(7):E(-15+i*6,-18+j*6,27.1,8,8,1.9,'ffe9da')
+ for j in range(7):E(-15+i*6,-18+j*6,27.1,8,8,1.9,quilt_top)
 B(-15,0,28,9,44,4,cream,1.8)
 group('Trundle',(65,113,0))
 B(0,0,2.1,74,45,2.1,black);B(0,-22.5,4.65,75,1.5,7.5,mauve,.7)
