@@ -9,3 +9,8 @@ assert len([o for o in b.data.objects['Bow shelf'].children if o.name.startswith
 assert b.data.objects['Shooting star'].parent==b.data.objects['Violet board']
 assert b.data.objects['Violet script'].type=='MESH'
 print('Headboard wall and poster checks passed')
+art=b.data.objects.get('Pop print')
+assert art and art.parent==b.data.objects['WallEast'], 'Pop print missing from the wall at the foot of the bed'
+for prefix,count in [('Kitty head',4),('Bow center',4),('Kitty eye',8),('Whisker line',24),('Dress',4)]:
+ assert len([o for o in art.children if o.name.startswith(prefix)])==count,prefix
+print('Four panel print checks passed')

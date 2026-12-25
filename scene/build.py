@@ -68,11 +68,6 @@ for i in range(17):
  last=z
 group('WallEast');wall(158.5,48,3,96);wall(158.5,132.5,3,9);door(112,32,True)
 B(155,70,62,1.8,28,36,black)
-for i in range(4):
- y=63.6+12.8*(i%2);z=54+16*(i//2)
- B(153.95,y,z,.45,12.8,16,[pink,teal,gold,rose][i])
- E(153.6,y,z,1,10,9,[blue,peach,rose,lemon][i])
- for u in [-2,2]:E(153,y+u,z,.4,.75,1,black)
 group('WallWest')
 wall(-1.5,10,3,20);wall(-1.5,110.5,3,53)
 B(-1.5,52,94.5,3,64,27,'f3dfc9')
@@ -267,6 +262,7 @@ for x,y in [(-32,18),(14,-9),(35,19)]:
  for i in [-1,1]:E(x+i*3,y-3,.03,2,5,.24,'74a7aa')
  E(x-7,y+7,.18,.5,.5,.1,black)
 exec(open('poster.py').read())
+exec(open('pop_print.py').read())
 s.timeline_markers.new('Closed',frame=1);s.timeline_markers.new('Open',frame=48)
 b.context.view_layer.update()
 assert abs(b.data.objects['Trundle'].location.y-113)<.01
