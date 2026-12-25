@@ -70,9 +70,12 @@ def bed_wall(door_width=32,corner_gap=4):
  E(left+4,D-.08,37,2.9,.85,2.9,black)
  L((left+4,D,37),(left+4,D-2.1,37),1.05,black)
  B(left+6.25,D-2.1,37,5.3,.82,.85,black,.32,n='Entry handle')
- B(left-6,D-.14,47,4.6,.38,4.6,milk)
- for dx in (-.9,.9):
-  B(left-6+dx,D-.44,47,.85,.4,1.9,'e1cfbb',.12)
+ group('Entry switch',(left-6,D,47),P)
+ B(0,-.14,0,4.8,.38,4.7,ivory)
+ for dx in (-.96,.96):
+  B(dx,-.35,0,1.52,.14,2.93,'a99787',.07)
+  B(dx,-.49,0,1.31,.33,2.72,milk,.08,n='Rocker').rotation_euler.x=-.13
+  for dz in (-1.87,1.87):E(dx,-.337,dz,.16,.07,.16,'bbab99')
 group('WallNorth')
 bed_wall()
 # Preserve the seeded colors of the furnishings after removing eight placeholders.
@@ -190,7 +193,7 @@ def back_cushion():
 wedge=back_cushion()
 for i in (-1,1):obj('Wedge cushion',wedge,(0,16*i,6),P)
 group('Reading lamp',(149,73,0))
-C(0,0,2.3,6,4.6,milk);C(0,0,8,1,10,gold);C(0,0,13,9,12,'ffebbb',.95)
+C(0,0,2.3,6,4.6,milk);C(0,0,8,1,10,gold);C(0,0,13,9,12,'ffebbb',.95,n='Lamp shade')
 group('Book rack',(150,89,0))
 for y in [-11.5,11.5]:
  B(0,y,12,2,1,24,oak).rotation_euler.y=.28
@@ -284,8 +287,7 @@ group('Flower box',(9,10,0));C(0,0,6,14,12,'d7aba5')
 group('FlowerLid',(9,10,13))
 for i in range(6):E(5*cos(i*pi/3),5*sin(i*pi/3),0,8,8,3,'e8bbb0')
 C(0,0,0,10,3,'e8bbb0');motion(P,'location',2,21)
-group('Projector',(115,55,1));C(0,0,1,6,2,rose);E(0,0,4,6,6,6,black)
-for k in [-1,1]:B(k*3,0,2.8,.5,1,4,rose)
+exec(open('planetarium.py').read())
 group('Dream catcher',(43,134,40))
 for i in range(24):
  u=i*pi/12;v=u+pi/12
@@ -293,7 +295,7 @@ for i in range(24):
  if i%3==0:L((3*cos(u),0,3*sin(u)),(-3*cos(u),0,-3*sin(u)),.15,peach)
 L((0,0,-3),(0,0,-8),.22,rose);E(0,0,-8,1.4,1,4,teal)
 group('Pendant',(78.5,68.5,94))
-C(0,0,9,1,10,gold);E(0,0,0,16,16,16,'fff0ca')
+C(0,0,9,1,10,gold);E(0,0,0,16,16,16,'fff0ca',n='Ceiling globe')
 for i in range(16):
  a=i*pi/8
  for k in [-1,1]:L((9*cos(a),9*sin(a),0),(5*cos(a),5*sin(a),7*k),.36,gold)

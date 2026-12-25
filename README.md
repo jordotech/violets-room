@@ -4,6 +4,10 @@
 
 A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink light**. The poster uses illustrated keepsakes.
 
+[Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
+
+Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** dims daylight independently. **Pendant** shows or hides the ceiling fixture so you can see past it. The fixture itself also toggles the main light. **Reset view** turns all lights off and restores daylight.
+
 ![A cutaway of the bedroom with an arched bed, a miniature vanity and the pink bow shelf](scene/Room.png)
 
 ## Open the project
@@ -26,5 +30,7 @@ Set `BLENDER` to the Blender executable if it is installed outside the default m
 The scene generator uses inches. Edit `scene/build.py` for layout, `scene/poster.py` for the lettering and shelf, `scene/pop_print.py` for the four-panel print, and `scene/gherkin.py` for the pickle. The script checks the closet, trundle, vanity, pickle and poster before bundling the viewer. The model and controls share object names in `scene/viewer.js`.
 
 The garland is modeled in `scene/garland.py`. The frame in `scene/hello.py` uses `assets/hello.png`. If you edit the vector artwork in `assets/hello.svg`, export it as a 1500 × 760 PNG before rebuilding.
+
+The planetarium is built by `scene/planetarium.py`. It uses `assets/planetarium.png`, exported from the SVG at 1000 × 1100. Lighting interactions run in the HTML viewer. The projection in `scene/stars.js` uses surface positions relative to the dome so the pattern stays fixed while orbiting.
 
 GitHub Pages serves `docs/` on `main`. Rebuild and commit the updated HTML with source changes. Three.js is distributed under its [MIT license](docs/three-license.txt).

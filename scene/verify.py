@@ -62,3 +62,17 @@ assert set(pillow.data.materials)=={b.data.materials['fae4d4'],b.data.materials[
 ridge=sorted((v.co.y,v.co.z) for v in pillow.data.vertices if abs(v.co.x)<.01 and v.co.z>1)
 assert sum(a[1]<mid[1]>c[1] for a,mid,c in zip(ridge,ridge[1:],ridge[2:]))>=4
 print('Quilted pillow checks passed')
+
+projector=b.data.objects['Projector']
+parts={o.name for o in projector.children_recursive}
+assert {'Star dome','Star switch','Barrel','Focus ring','Star apertures','Stand'}<=parts, 'Incomplete planetarium'
+assert .7<lowest(projector)<1.05, 'Stand should rest on rug'
+assert b.data.objects['Star dome'].parent==b.data.objects['Star switch'].parent
+print('Planetarium checks passed')
+
+switch=b.data.objects.get('Entry switch')
+assert switch and switch.parent==b.data.objects['WallNorth'], 'Missing main light control'
+assert len([o for o in switch.children if o.name.startswith('Rocker')])==2
+assert b.data.objects['Lamp shade'].parent==b.data.objects['Reading lamp']
+assert b.data.objects['Ceiling globe'].parent==b.data.objects['Pendant']
+print('Lighting control checks passed')

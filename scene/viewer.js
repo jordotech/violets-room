@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {installStars} from './stars.js'
 import data from './room.glb'
 const loading=document.getElementById('loading')
 function loadError(){loading.textContent='Could not open the room. Try reloading in a browser with WebGL 2 enabled.'}
@@ -16,7 +17,11 @@ function resize(){const w=innerWidth,h=innerHeight;r.setSize(w,h);cam.right=139*
 onresize=resize;resize()
 const sky=new T.HemisphereLight(0xfff6ed,0xffd1ca,2.1),sun=new T.DirectionalLight(0xffebcc,2),pink=new T.PointLight(0xff2181,0,42),lamp=new T.PointLight(0xffb45b,0,75)
 sun.position.set(42,280,32);sun.target.position.copy(center);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:550});sun.shadow.normalBias=.16
-pink.position.set(96,29,-19);lamp.position.set(141,17,-73)
+pink.position.set(96,29,-19);lamp.position.set(149,13,-73)
+const mainLight=new T.PointLight(0xffe5bd,0,205,2),projectorGlow=new T.PointLight(0x246dff,0,26,2)
+mainLight.position.set(78.5,84,-68.5)
+projectorGlow.position.set(115,11,-56)
+scene.add(mainLight,projectorGlow)
 // Local fill for the vanity: the mirror wall blocks the room's sun from this angle.
 const vanityLight=new T.PointLight(0xf6ffff,0,21,2)
 vanityLight.position.set(73,32.8,-26.9)
@@ -30,9 +35,14 @@ new GLTFLoader().parse(data.buffer,'',({scene:room})=>{
 scene.add(room);const get=n=>room.getObjectByName(n)
 room.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
 const noise=get('NoiseMachine').children[1];noise.material=noise.material.clone()
-const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant'],active=keys.map(()=>false),values=keys.map(()=>0)
+const dome=get('Star_dome'),slider=get('Star_switch'),apertures=get('Star_apertures')
+const shade=get('Lamp_shade'),globe=get('Ceiling_globe'),plate=get('Entry_switch')
+const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
+for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
+const stars=installStars(room,dome)
+const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
-for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Poster',0,59,-112,360,47,5.4,46],
+for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,Math.min(5.7,2.42*Math.max(1,innerWidth/innerHeight)),40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
  ['Hello',79,65,0,0,-360,Math.min(14,10.5*Math.max(1,innerWidth/innerHeight)),40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
@@ -41,29 +51,75 @@ for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Poster',0,59,-112,360,47,5.4,46]
 }
 function toggle(i){active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
 document.querySelector('#reset').onclick=()=>{active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
-const ray=new T.Raycaster();let start
+// Use the same controls for the 3D objects and keyboard-accessible buttons.
+const targets=new Map()
+function bindControl(label,...roots){
+ for(const name of roots){
+  const root=get(name)
+  if(root)targets.set(root,keys.indexOf(label))
+ }
+}
+bindControl('Trundle','Trundle','Elora_Twin')
+bindControl('Closet','Closet','ClosetDoor1','ClosetDoor-1')
+bindControl('Flower lid','Flower_box','FlowerLid')
+bindControl('Pink light','NoiseMachine')
+bindControl('Stars','Projector')
+bindControl('Lamp','Reading_lamp')
+bindControl('Main light','Entry_switch','Pendant')
+const ray=new T.Raycaster()
+function pickControl(e){
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ for(const hit of ray.intersectObject(room)){
+  let o=hit.object,control
+  while(o && o.visible){
+   if(targets.has(o))control=targets.get(o)
+   o=o.parent
+  }
+  if(o)continue
+  if(control!==undefined)return control
+  // Allow a small margin around the tiny switch at dollhouse scale.
+  if(hit.object.parent===plate.parent && hit.point.distanceTo(plate.position)<4.2)return targets.get(plate)
+  break
+ }
+}
+let start
 r.domElement.addEventListener('pointerdown',e=>start=[e.clientX,e.clientY])
 r.domElement.addEventListener('pointerup',e=>{
-if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return
-ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
-for(const hit of ray.intersectObject(room)){
-let o=hit.object,n='';while(o&&o.visible){n+=o.name+' ';o=o.parent}if(o)continue
-const i=[/Trundle|Elora/,/Closet/,/Flower/,/NoiseMachine/,/Projector/,/Pendant/].findIndex(re=>re.test(n));if(i>=0)toggle(i);break
-}})
+ if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return
+ const control=pickControl(e)
+ if(control!==undefined)toggle(control)
+})
+r.domElement.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse' && !e.buttons)r.domElement.style.cursor=pickControl(e)===undefined?'grab':'pointer'
+})
 let last=0,dirty=true;orbit.addEventListener('change',()=>dirty=true);addEventListener('resize',()=>dirty=true)
 function loop(now){
 requestAnimationFrame(loop)
 const dt=Math.min(.06,(now-last)/1000);last=now
 values.forEach((v,i)=>{let d=Number(active[i])-v;if(d){dirty=true;values[i]+=Math.sign(d)*Math.min(Math.abs(d),dt*1.32)}})
 if(!dirty)return;dirty=false
-let [t,c,f,p,n,h]=values.map(v=>v*v*(3-2*v))
+let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
 get('Trundle').position.z=-113+46.5*t;get('ClosetDoor1').rotation.y=-.91*c;get('ClosetDoor-1').rotation.y=.81*c;get('FlowerLid').position.y=13+8*f
 get('Pendant').visible=!!h
 get('WallWest').visible=cam.position.x>78;get('WallEast').visible=cam.position.x<78;get('WallNorth').visible=get('Dream_catcher').visible=cam.position.z>-68;get('WallSouth').visible=get('Mirror').visible=cam.position.z< -68
 pink.intensity=325*p;noise.material.color.set(0xfff4fc).lerp(new T.Color(0xff2181),p);noise.material.emissive.set(0xff128a).multiplyScalar(p*1.7)
-vanityLight.intensity=178*(1-.97*n);lamp.intensity=1550*n;sky.intensity=2.1-1.33*n;sky.color.set(0xfff6ed).lerp(new T.Color(0x747be9),n);sun.intensity=2-1.76*n
+vanityLight.intensity=178*(1-.97*n);lamp.intensity=1490*reading
+shade.material.emissive.set(0xffbd61).multiplyScalar(1.22*reading)
+mainLight.intensity=(5500+6200*n)*main
+globe.material.emissive.set(0xffdfaa).multiplyScalar(1.75*main)
+for(const rocker of rockers)rocker.rotation.x=.26*main-.13
+stars.value=star
+slider.position.y=.48*star
+dome.material.emissive.set(0x1643c9).multiplyScalar(.78*star)
+apertures.material.emissive.set(0x9ddfff).multiplyScalar(3*star)
+projectorGlow.intensity=235*star
+sky.intensity=2.1-1.33*n-.16*main*(1-n);sky.color.set(0xfff6ed).lerp(new T.Color(0x747be9),n);sun.intensity=2-1.76*n
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
+}
+if(location.hash==='#stars'){
+ toggle(keys.indexOf('Night'))
+ toggle(keys.indexOf('Stars'))
 }
 for(const button of document.querySelectorAll('[data-toy]')){
  if(location.hash==='#'+button.dataset.toy.toLowerCase().replaceAll(' ','-'))button.click()

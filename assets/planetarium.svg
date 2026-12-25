@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1100" viewBox="0 0 400 440">
+ <rect width="400" height="440" fill="#fff7ea"/>
+ <g text-anchor="middle" font-family="Arial" font-weight="bold" fill="#17213a">
+  <text x="200" y="50" font-size="29" letter-spacing="5">STARS</text>
+  <g transform="translate(245 220) rotate(90)">
+   <text y="0" font-size="48" fill="#087cce" letter-spacing="1">DISCOVERY</text>
+   <text y="30" font-size="20" letter-spacing="2.3">STAR PLANETARIUM</text>
+  </g>
+  <g transform="translate(155 220) rotate(90)" font-size="15">
+   <text x="-89">STARS</text><text>OFF</text><text x="89">SPACE</text>
+  </g>
+  <path d="M49 137v166m-9-154 9-15 9 15m-18 142 9 15 9-15" fill="none" stroke="#087cce" stroke-width="5"/>
+  <text transform="translate(30 220) rotate(90)" font-size="14" letter-spacing="1">LIGHT CONTROL</text>
+  <text x="200" y="410" font-size="18" letter-spacing="4">PROJECTION</text>
+ </g>
+</svg>
