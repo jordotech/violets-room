@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+*.blend[0-9]*
+*.log
+scene/*.glb
+scene/app.js
+scene/Pickle.png
+__pycache__/
