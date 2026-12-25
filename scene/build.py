@@ -139,7 +139,19 @@ motion(P,'location',1,66.5)
 group('Bedside basket');C(11,118,10,18,20,cream,1.16)
 for i in range(8):E(random.uniform(6,16),random.uniform(112,124),20+i,13,11,10,random.choice([peach,cream,sage]))
 group('Play mat',(140,34,0));B(0,0,3,32,65,6,'bc7a3e',2)
-for i in [-1,1]:B(10,16*i,12,11,31.8,12,'b8773c',2).rotation_euler.y=-.33
+# Extrude a triangular end along the mat, then soften the foam edges.
+def back_cushion():
+ m=b.data.meshes.new('Triangular back cushion')
+ profile=[(.5,0),(16,0),(9.4,14)]
+ m.from_pydata([(x,y,z) for y in (-15.9,15.9) for x,z in profile],[],
+               [(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)])
+ bm=bmesh.new();bm.from_mesh(m);bm.normal_update()
+ edges=bmesh.ops.bevel(bm,geom=list(bm.edges),offset=1.65,segments=8,affect='EDGES',profile=.5)
+ for f in edges['faces']:f.smooth=True
+ bm.to_mesh(m);bm.free();m.materials.append(mat('b8773c'))
+ return m
+wedge=back_cushion()
+for i in (-1,1):obj('Wedge cushion',wedge,(0,16*i,6),P)
 group('Reading lamp',(149,73,0))
 C(0,0,2.3,6,4.6,milk);C(0,0,8,1,10,gold);C(0,0,13,9,12,'ffebbb',.95)
 group('Book rack',(150,89,0))

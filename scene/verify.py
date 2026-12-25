@@ -39,3 +39,15 @@ assert art and art.parent==b.data.objects['WallSouth'], 'Missing framed print on
 assert art.location.x==b.data.objects['Vanity'].location.x
 assert min(lowest(art),108)>47 and len(art.children)==5
 print('Vanity print checks passed')
+
+# A rounded triangular prism has three broad longitudinal faces.
+mat=b.data.objects['Play mat']
+cushions=[o for o in mat.children if o.type=='MESH' and o.dimensions.z>6]
+assert len(cushions)==2
+for pad in cushions:
+ sides=[p for p in pad.data.polygons if abs(p.normal.y)<.01 and p.area>100]
+ assert len(sides)==3, f'Expected three broad cushion faces, got {len(sides)}'
+ points=[pad.matrix_local@v.co for v in pad.data.vertices]
+ assert abs(min(p.z for p in points)-6)<.01 and max(p.x for p in points)<=16
+ assert any(p.normal.z<-.99 for p in sides), 'Cushion must sit flat on the mat'
+print('Triangular cushion checks passed')
