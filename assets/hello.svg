@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 750 380" width="1500" height="760">
+<defs>
+ <path id="cloud" d="M-59 7Q-77 4-71-15Q-68-23-60-21C-63-47-31-54-18-37C-12-56 18-51 23-39C39-58 65-41 61-27C81-21 77 4 65 6C76 31 43 40 33 34C22 53-2 50-12 40C-26 54-52 48-53 34C-70 33-78 17-59 7Z"/>
+ <path id="star" d="M0-16L5-6 17-4 8 4 10 16 0 10 -11 16 -9 4 -17-4 -5-6Z" stroke-linejoin="round"/>
+ <path id="heart" d="M0 14C-47-15-8-30 0-12C8-30 47-15 0 14Z"/>
+ <path id="letters" d="M199 201C170 201 161 164 193 157L238 149L218 252C209 299 144 288 164 255Q173 242 189 245M214 224C233 210 259 231 289 216M291 149L268 257Q264 294 308 259M306 260C349 237 366 191 345 189C315 186 296 267 339 267Q373 271 395 230C417 196 436 137 411 140C395 142 390 172 382 212Q362 291 411 257C448 229 476 138 457 139C440 138 435 165 427 203Q404 302 477 252M556 229C480 248 473 196 504 187C553 175 536 269 496 263C464 261 471 217 483 198M614 123L593 227M648 120L626 225"/>
+</defs>
+<rect width="750" height="380" fill="#a9def4"/>
+<g stroke="#27172b" stroke-width="4" stroke-linejoin="round" fill="#fff9ee">
+ <use xlink:href="#cloud" transform="translate(110 86)"/>
+ <use xlink:href="#cloud" transform="translate(73 248) scale(.73)"/>
+ <use xlink:href="#cloud" transform="translate(660 305) scale(.94)"/>
+ <use xlink:href="#star" transform="translate(224 35) rotate(10)" fill="#ffcc34"/>
+ <use xlink:href="#star" transform="translate(101 172) rotate(-12)" fill="#6abc98"/>
+ <use xlink:href="#star" transform="translate(109 329)" fill="#db79b3"/>
+ <use xlink:href="#star" transform="translate(696 171) rotate(-12)" fill="#64c59c"/>
+ <use xlink:href="#star" transform="translate(663 236) scale(.5)" fill="#ffce32"/>
+ <use xlink:href="#heart" transform="translate(661 57) rotate(12) scale(1.28)" fill="#cf7ba0"/>
+ <path stroke-width="6" d="M168 264C118 247 114 170 161 162Q166 131 195 137C190 54 306 43 341 116C351 49 461 51 467 125C531 89 602 158 552 208C590 211 592 263 551 263C575 312 522 350 462 313C448 369 375 360 358 319C339 373 249 358 236 314Q178 338 168 264Z"/>
+ <use xlink:href="#heart" transform="translate(374 73) rotate(13)" fill="#f34873"/>
+ <use xlink:href="#star" transform="translate(494 341) rotate(8) scale(1.32)" fill="#f18d9b"/>
+ <g transform="translate(532 69) rotate(15)">
+  <path d="M-56-17Q-60-55-48-51L-24-43Q0-48 25-43L49-51Q60-51 55-17C82 57-79 57-56-17Z"/>
+  <g fill="#201422" stroke="none"><ellipse cx="-30" cy="9" rx="6" ry="8"/><ellipse cx="30" cy="9" rx="6" ry="8"/></g>
+  <ellipse cy="18" rx="7" ry="4" fill="#ffc934"/>
+  <path d="M-47 3L-71 6M-49 14L-69 20M-43 22L-64 34M47 3L71 6M49 14L69 20M43 22L64 34" stroke-linecap="round"/>
+  <g fill="#f34272" transform="translate(30 -32) rotate(23)">
+   <path d="M0 0Q-42-42-32 3Q-30 28 0 6Q31 28 32 0Q39-42 0 0Z"/><circle r="11"/>
+  </g>
+  <ellipse cx="-30" cy="42" rx="13" ry="9"/><ellipse cx="30" cy="42" rx="13" ry="9"/>
+ </g>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <use xlink:href="#letters" stroke="#be295b" stroke-width="29"/>
+ <use xlink:href="#letters" stroke="#ff839d" stroke-width="17"/>
+ <use xlink:href="#letters" transform="translate(-3 -3)" stroke="#ffc7be" stroke-width="3.5"/>
+ <g fill="#ff849f" stroke="#be295b" stroke-width="6"><circle cx="587" cy="264" r="12"/><circle cx="620" cy="262" r="12"/></g>
+</g></svg>

@@ -32,9 +32,11 @@ room.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
 const noise=get('NoiseMachine').children[1];noise.material=noise.material.clone()
 const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
-for(const [label,x,y,z,dx,dz,zoom] of [['Poster',0,59,-112,360,47,5.4],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,25,-13,85,-312,4.65],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5]]){
+for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Poster',0,59,-112,360,47,5.4,46],
+ ['Sloths',65.5,72,-135,0,360,Math.min(5.7,2.42*Math.max(1,innerWidth/innerHeight)),40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
+ ['Hello',79,65,0,0,-360,Math.min(14,10.5*Math.max(1,innerWidth/innerHeight)),40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
- button.onclick=()=>{orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,label==="Poster"?46:label==="Pickle"?85:184,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
+ button.onclick=()=>{orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
  document.querySelector('nav').append(button)
 }
 function toggle(i){active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
@@ -63,9 +65,8 @@ vanityLight.intensity=178*(1-.97*n);lamp.intensity=1550*n;sky.intensity=2.1-1.33
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
 }
-if(location.hash==='#kitty')document.querySelector('[data-toy="Kitty"]').click()
-if(location.hash==='#poster')document.querySelector('[data-toy="Poster"]').click()
-if(location.hash==='#vanity')document.querySelector('[data-toy="Vanity"]').click()
-if(location.hash==='#pickle')document.querySelector('[data-toy="Pickle"]').click()
+for(const button of document.querySelectorAll('[data-toy]')){
+ if(location.hash==='#'+button.dataset.toy.toLowerCase().replaceAll(' ','-'))button.click()
+}
 requestAnimationFrame(loop)
 },loadError)

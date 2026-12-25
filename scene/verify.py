@@ -1,3 +1,4 @@
+from mathutils import Vector
 import bpy as b
 s=b.context.scene
 for frame,z in [(1,113),(48,66.5),(135,113)]:
@@ -22,3 +23,19 @@ treasures=b.data.objects['Vanity treasures'].children
 assert len(treasures)==2 and all(o.location.x==-16 for o in treasures), 'Keep only the snow globe and its base'
 assert b.data.objects['NoiseMachine'].children and b.data.objects['Pickle'].children
 print('Vanity checks passed')
+
+garland=b.data.objects.get('Sloth garland')
+assert garland and garland.parent==b.data.objects['WallNorth'], 'Missing garland over bed'
+sloths=sorted((o for o in garland.children if o.name.startswith('Sloth ')),key=lambda o:o.location.x)
+assert len(sloths)==7
+assert len([o for o in garland.children_recursive if o.name.startswith('Leaf blade')])==12
+assert len([o for o in garland.children_recursive if o.name.startswith('Flower center')])==3
+def lowest(root):
+ return min((o.matrix_world@Vector(v)).z for o in root.children_recursive if o.type=='MESH' for v in o.bound_box)
+assert 48<lowest(sloths[3])<min(lowest(o) for o in sloths if o!=sloths[3])
+print('Sloth garland checks passed')
+art=b.data.objects.get('Hello print')
+assert art and art.parent==b.data.objects['WallSouth'], 'Missing framed print on window wall'
+assert art.location.x==b.data.objects['Vanity'].location.x
+assert min(lowest(art),108)>47 and len(art.children)==5
+print('Vanity print checks passed')

@@ -75,12 +75,8 @@ def bed_wall(door_width=32,corner_gap=4):
   B(left-6+dx,D-.44,47,.85,.4,1.9,'e1cfbb',.12)
 group('WallNorth')
 bed_wall()
-for i in range(17):
- x=25+i*5.65;z=65+13*((i-8)/8)**2
- if i:L((x-5.65,135,last),(x,135,z),.24,brown)
- if i%2:
-  B(x,134.7,z-2,4,.4,5,milk);B(x,134.4,z-1.7,3,.3,3.5,random.choice([mauve,black,brown]))
- last=z
+# Preserve the seeded colors of the furnishings after removing eight placeholders.
+for _ in range(8): random.randrange(3)
 group('WallEast');wall(W+1.5,D/2,3,D)
 B(155,70,62,1.8,28,36,black)
 group('WallWest')
@@ -227,6 +223,8 @@ for k in [-1,1]:
  soft('Bow loop',(9+2.4*k,-11,12.6),(5.2,3.6,4),whiteplush,whiteplush).rotation_euler.y=.23*k
 soft('Knot',(9,-12,12.65),(3,3,3),whiteplush,whiteplush)
 exec(open('gherkin.py').read())
+exec(open('garland.py').read())
+exec(open('hello.py').read())
 b.context.view_layer.update()
 for name,goal in [('Unicorn',(24,15,13)),('Beanbag',(36,34,16))]:
  root=b.data.objects[name]
