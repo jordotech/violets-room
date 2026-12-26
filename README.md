@@ -6,7 +6,9 @@ A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pi
 
 [Play the wand spell](https://jordotech.github.io/violets-room/#magic) · [Find the wand on the vanity](https://jordotech.github.io/violets-room/#vanity)
 
-Tap the wand or its flower stand, or press **Magic**. The camera follows the wand as it rises, then pulls back to show the trails and falling sparkles. Drag to take over the view. Use **Reset view** to end the spell early, or wait about 13 seconds to cast again.
+Tap the wand or its flower stand, or press **Magic** to cast with sound. The speaker button mutes or restores the effects during the spell. The automatic preview starts silently until you tap the speaker or cast again.
+
+The camera follows the wand as it rises, then pulls back to show the trails and falling sparkles. Drag to take over the view. Use **Reset view** to end the spell early, or wait about 13 seconds to cast again.
 
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 
@@ -40,5 +42,7 @@ The garland is modeled in `scene/garland.py`. The frame in `scene/hello.py` uses
 The planetarium is built by `scene/planetarium.py`. It uses `assets/planetarium.png`, exported from the SVG at 1000 × 1100. Lighting interactions run in the HTML viewer. The projection in `scene/stars.js` uses surface positions relative to the dome so the pattern stays fixed while orbiting.
 
 The wand and stand are modeled in `scene/wand.py`. The browser animates the wand, strokes and falling sparkles in `scene/magic.mjs`. The spell uses the exported `Spell_tip` marker for its trails and samples the visible room surfaces when the strokes burst.
+
+The original sound effects in `assets/wand.mp3` are embedded in the HTML. The 13.4-second mix follows the three flicks at 1.94, 2.62 and 3.38 seconds and the burst at 6.8 seconds. If you change the animation timing, update the mix too. `scene/sound.mjs` keeps playback aligned with the animation and stops it on reset.
 
 GitHub Pages serves `docs/` on `main`. Rebuild and commit the updated HTML with source changes. Three.js is distributed under its [MIT license](docs/three-license.txt).

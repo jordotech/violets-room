@@ -3,6 +3,8 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomControls,listenForTap,configureRoomOrbit} from './gestures.mjs'
 import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
+import {createSpellSound} from './sound.mjs'
+import wandAudio from '../assets/wand.mp3'
 import data from './room.glb'
 const loading=document.getElementById('loading')
 function loadError(){loading.textContent='Could not open the room. Try reloading in a browser with WebGL 2 enabled.'}
@@ -42,13 +44,19 @@ const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
 for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
 const stars=installStars(room,dome)
 const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
+const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)sound.pause()
+ else sound.play()
+})
 castButton.disabled=false
 let shot=null
-function cast(){
+function cast(preview=false){
  if(spell.active)return
  const direction=cam.position.clone().sub(orbit.target)
  const yaw=Math.atan2(direction.x,direction.z)
  if(!spell.start(yaw))return
+ sound.start(preview)
  castButton.disabled=true
  // Follow the rising wand, then ease back to show the whole shower.
  const target=orbit.target.clone()
@@ -72,7 +80,7 @@ function followSpell(){
  if(wide===1)shot=null
 }
 orbit.addEventListener('start',()=>shot=null)
-castButton.onclick=cast
+castButton.onclick=()=>cast()
 const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
@@ -83,7 +91,7 @@ for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,2
  document.querySelector('nav').append(button)
 }
 function toggle(i){if(i<2 || i===3)shot=null;active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
-document.querySelector('#reset').onclick=()=>{shot=null;spell.cancel();castButton.disabled=false;dirty=true;active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
+document.querySelector('#reset').onclick=()=>{shot=null;spell.cancel();sound.stop();castButton.disabled=false;dirty=true;active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
 // Use the same controls for the 3D objects and keyboard-accessible buttons.
 const targets=new Map()
 function bindControl(label,...roots){
@@ -128,8 +136,10 @@ let last=0,dirty=true;orbit.addEventListener('change',()=>dirty=true);addEventLi
 function loop(now){
 requestAnimationFrame(loop)
 const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed);last=now
-if(spell.active){
+if(spell.active && !document.hidden){
  spell.step(Math.min(elapsed,.14))
+ if(spell.active)sound.sync()
+ else sound.stop()
  if(shot)followSpell()
  castButton.disabled=spell.active
  dirty=true
@@ -161,7 +171,7 @@ if(glow>0){
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
 }
-if(location.hash==='#magic')cast()
+if(location.hash==='#magic')cast(true)
 if(location.hash==='#stars'){
  toggle(keys.indexOf('Night'))
  toggle(keys.indexOf('Stars'))
