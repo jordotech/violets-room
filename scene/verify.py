@@ -86,11 +86,29 @@ assert all(59<pt.x<99 and 10<pt.y<20 for o in wand.children if o.type=='MESH'
            for pt in (o.matrix_world@Vector(v) for v in o.bound_box))
 print('Wand placement checks passed')
 
+tree=b.data.objects.get('Garden oak')
+assert tree and tree.parent==b.data.objects['WallSouth'], 'One exterior oak must serve both windows'
+for name in ('Oak limbs','Oak leaves'):
+ part=b.data.objects[name]
+ assert part.parent==tree
+ points=[part.matrix_world@v.co for v in part.data.vertices]
+ assert max(p.y for p in points)<-6, 'Branches must clear the outside wall'
+ assert max(p.y for p in points)-min(p.y for p in points)>45, 'Near and far parts need distinct depths'
+ # Orthographic sightlines from Windows, with a shallow orbit in either direction.
+ for center in (45.5,112.5):
+  for slope in (-.25,0,.25):
+   visible=[p for p in points if abs(p.x+p.y*slope-center)<14 and 30<p.z-p.y/3<82]
+   assert len(visible)>10, (name,center,slope)
+# Each folded leaf starts at the stem, which should touch the supporting twig.
+from mathutils.bvhtree import BVHTree
+bark=BVHTree.FromObject(b.data.objects['Oak limbs'],b.context.evaluated_depsgraph_get())
+leaves=b.data.objects['Oak leaves'].data.vertices
+assert all(bark.find_nearest(leaves[i].co)[3]<.7 for i in range(0,len(leaves),7)), 'Floating leaves'
+print('Shared exterior oak and side views passed')
 for number in (1,2):
  window=b.data.objects.get('Window'+str(number))
  assert window and window.parent==b.data.objects['WallSouth'], 'Window needs its own curtain controls'
- for part in ['Oak leaves','Oak limbs','Sky']:
-  assert any(o.name.startswith(part) and o.type=='MESH' for o in window.children), part
+ assert not any(o.name.startswith(('Oak ','Sky')) for o in window.children), 'Keep both openings clear of scenery'
  panels=[o for o in window.children if o.name.startswith('Drape')]
  assert len(panels)==2
  for frame,opened in [(1,True),(48,False),(135,True)]:

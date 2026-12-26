@@ -103,6 +103,7 @@ for k in [1,-1]:
 group('WallSouth')
 for x,w in [(14,28),(79,32),(143.5,27)]:wall(x,-1.5,w,3)
 exec(open('windows.py').read())
+exec(open('oak.py').read())
 group('Storybook rug',(78,68,0))
 B(0,0,.36,113,90,.72,'f4d4c8',.35)
 for k in [-1,1]:

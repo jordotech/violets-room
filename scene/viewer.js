@@ -5,6 +5,7 @@ import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
 import {createRoomSounds} from './room-sounds.mjs'
+import {installOak} from './oak.mjs'
 import {createCurtains} from './curtains.mjs'
 import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
@@ -12,7 +13,7 @@ import data from './room.glb'
 const loading=document.getElementById('loading')
 function loadError(){loading.textContent='Could not open the room. Try reloading in a browser with WebGL 2 enabled.'}
 window.addEventListener('error',loadError,{once:true})
-const scene=new T.Scene(),cam=new T.OrthographicCamera(-150,150,150,-150,.1,2000),r=new T.WebGLRenderer({antialias:true,alpha:true})
+const scene=new T.Scene(),cam=new T.OrthographicCamera(-150,150,150,-150,.1,2000),r=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true})
 document.body.prepend(r.domElement)
 r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
 const orbit=new RoomControls(cam,r.domElement),center=new T.Vector3(78,41,-68)
@@ -50,13 +51,7 @@ const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
 const effects=createRoomSounds(reel)
 const panes=[get('Window1'),get('Window2')]
 const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWith('Drape'))))
-const outside=new Set()
-for(const w of panes)for(const part of w.children){
- if(!/^(Oak_|Sky)/.test(part.name))continue
- part.castShadow=part.receiveShadow=false
- part.material=part.material.clone()
- outside.add(part.material)
-}
+const daylight=installOak(get('Garden_oak'),panes)
 const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.pause()
@@ -164,7 +159,7 @@ panes.forEach((w,index)=>{
  for(const part of w.children){
   // Ignore the wall sections above and below the opening. Include the sash,
   // sill and rod so even a tap centered on the crossbar moves the curtains.
-  if(/^(Drape|Oak_|Sky)/.test(part.name) ||
+  if(/^(Drape|Sky)/.test(part.name) ||
      (part.position.y>=27 && part.position.y<=90))targets.set(part,{window:index})
  }
 })
@@ -233,9 +228,7 @@ sky.intensity=2.1-1.33*n-.16*main*(1-n);sky.color.set(0xfff6ed).lerp(new T.Color
 const filtered=curtains.closed*(1-n)
 sky.intensity*=1-.22*filtered
 sun.intensity*=1-.54*filtered
-for(const mat of outside){
- mat.color.setRGB(1.65,1.65,1.65).lerp(new T.Color(.28,.42,.74),n)
-}
+daylight(n)
 const glow=spell.glow
 if(glow>0){
  sky.color.lerp(new T.Color(0x8199ff),.61*glow)
