@@ -99,6 +99,10 @@ for name in ('Oak limbs','Oak leaves'):
   for slope in (-.25,0,.25):
    visible=[p for p in points if abs(p.x+p.y*slope-center)<14 and 30<p.z-p.y/3<82]
    assert len(visible)>10, (name,center,slope)
+ # Both upper panes should also cast moving shadows across the far rug.
+ for center in (45.5,112.5):
+  upper=[p for p in points if abs(p.x+.17*p.y-center)<14 and 59<p.z+.94*p.y<81]
+  assert len(upper)>12, ('Upper pane misses oak',name,center)
 # Each folded leaf starts at the stem, which should touch the supporting twig.
 from mathutils.bvhtree import BVHTree
 bark=BVHTree.FromObject(b.data.objects['Oak limbs'],b.context.evaluated_depsgraph_get())

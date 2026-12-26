@@ -6,6 +6,7 @@ import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
 import {createRoomSounds} from './room-sounds.mjs'
 import {installOak,createBreeze} from './oak.mjs'
+import {createSunlight} from './sunlight.mjs'
 import {createCurtains} from './curtains.mjs'
 import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
@@ -53,7 +54,9 @@ const panes=[get('Window1'),get('Window2')]
 const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWith('Drape'))))
 const oak=get('Garden_oak')
 const daylight=installOak(oak,panes)
-const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),matchMedia('(prefers-reduced-motion: reduce)'))
+const windClock={value:0}
+const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),matchMedia('(prefers-reduced-motion: reduce)'),windClock)
+const sunlight=createSunlight(oak,panes,['Foundation','Storybook_rug','Rug_fauna','Trundle','Play_mat','Beanbag'].map(get),windClock)
 const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.pause()
@@ -210,9 +213,9 @@ values.forEach((v,i)=>{
  const step=i<3?Math.min(.14,elapsed)*[.79,1.15,1.45][i]:dt*1.32
  values[i]+=Math.sign(d)*Math.min(Math.abs(d),step)
 })
-const swaying=!document.hidden && breeze(Math.min(.14,elapsed),cam,curtains.closed)
+const swaying=!document.hidden && breeze(Math.min(.14,elapsed),cam,curtains.closed,sunlight.visible(cam))
 if(!dirty && !swaying)return
-// The oak casts no shadows into the room. Reuse the shadow maps on breeze-only frames.
+// Only the small oak projection changes on breeze-only frames.
 r.shadowMap.autoUpdate=dirty
 dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
@@ -241,8 +244,15 @@ if(glow>0){
  sky.intensity*=1-.39*glow;sun.intensity*=1-.72*glow
  mainLight.intensity*=1-.48*glow
 }
+sunlight.update(r,n,glow)
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
+}
+if(location.hash==='#sunlight'){
+ orbit.target.set(73,4,-58)
+ cam.position.set(138,404,133)
+ cam.zoom=Math.min(2.45,2.05*Math.max(innerWidth/innerHeight,1))
+ cam.updateProjectionMatrix();orbit.update()
 }
 if(location.hash==='#magic')cast(true)
 if(location.hash==='#stars'){

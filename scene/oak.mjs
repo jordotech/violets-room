@@ -32,7 +32,7 @@ export function installOak(tree,windows){
 
 // Both meshes sample the same travelling gust. Custom glTF attributes keep
 // Blender's Z-up axes, so convert the leaf offset before finding its stem.
-const wind=`
+export const wind=`
 uniform float breezeTime;
 attribute vec3 _bend;
 vec3 turnLeaf(vec3 v, vec2 sc) {
@@ -40,7 +40,7 @@ vec3 turnLeaf(vec3 v, vec2 sc) {
  return v*sc.y+cross(axis,v)*sc.x+axis*dot(axis,v)*(1.-sc.y);
 }
 `
-const bend=`
+export const bend=`
 vec3 blade=vec3(_bend.x,_bend.z,-_bend.y);
 vec3 stem=position-blade;
 float t=breezeTime;
@@ -55,8 +55,7 @@ vec2 turn=vec2(sin(flutter),cos(flutter));
 if(dot(blade,blade)>0.)objectNormal=turnLeaf(objectNormal,turn);
 `
 
-export function createBreeze(tree,panes,reducedMotion){
- const clock={value:0}
+export function createBreeze(tree,panes,reducedMotion,clock={value:0}){
  for(const {geometry} of tree.children){
   if(!geometry.hasAttribute('_bend')){
    geometry.setAttribute('_bend',new T.BufferAttribute(new Float32Array(geometry.attributes.position.count*3),3))
@@ -74,14 +73,14 @@ export function createBreeze(tree,panes,reducedMotion){
  }
  const frustum=new T.Frustum(),matrix=new T.Matrix4()
  let pending=0
- return (dt,camera,closed)=>{
-  if(reducedMotion.matches || closed===1 || !tree.parent?.visible)return false
+ return (dt,camera,closed,sunlit=false)=>{
+  if(reducedMotion.matches || closed===1 || (!sunlit && !tree.parent?.visible))return false
   pending+=dt
   if(pending<1/24)return false
   frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const elapsed=pending
   pending=0
-  if(!panes.some(p=>frustum.intersectsObject(p)))return false
+  if(!sunlit && !panes.some(p=>frustum.intersectsObject(p)))return false
   clock.value+=elapsed
   return true
  }

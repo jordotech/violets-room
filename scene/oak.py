@@ -85,7 +85,7 @@ def garden_oak():
                  (65*k,92,-9),(88*k,83,12))
         ])
     shoots=[]
-    for path in boughs:
+    def twigs(path):
         for i in range(1,len(path)):
             axis=(path[i]-path[i-1]).normalized()
             for side in (-1,1):
@@ -95,6 +95,16 @@ def garden_oak():
                 elbow=start.lerp(end,.54)+V((0,1,rng.uniform(-3,3)))
                 wood([start,elbow,end],.68,.10)
                 shoots.append((elbow,end))
+    for path in boughs:twigs(path)
+
+    # These high forks catch the inclined rays above the second-floor windows.
+    # Preserve the existing random sequence for the lower, visible canopy.
+    state=rng.getstate()
+    for k in (-1,1):
+        fork=(k*31,37,96+3*k)
+        twigs(limb(2.25,(k*35,43,83),fork,(k*37,34,105),(k*49,33,111)))
+        twigs(limb(1.45,fork,(k*27,34,102),(k*19,39,107)))
+    rng.setstate(state)
     finish('Oak limbs')
 
     # Folded blades on twig tips, with lime sunlit tips and blue-green undersides.
