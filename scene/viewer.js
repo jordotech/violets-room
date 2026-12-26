@@ -4,6 +4,9 @@ import {RoomControls,listenForTap,configureRoomOrbit} from './gestures.mjs'
 import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
+import {createRoomSounds} from './room-sounds.mjs'
+import {createCurtains} from './curtains.mjs'
+import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
 import data from './room.glb'
 const loading=document.getElementById('loading')
@@ -44,7 +47,17 @@ const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
 for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
 const stars=installStars(room,dome)
 const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
-const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell)
+const effects=createRoomSounds(reel)
+const panes=[get('Window1'),get('Window2')]
+const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWith('Drape'))))
+const outside=new Set()
+for(const w of panes)for(const part of w.children){
+ if(!/^(Oak_|Sky)/.test(part.name))continue
+ part.castShadow=part.receiveShadow=false
+ part.material=part.material.clone()
+ outside.add(part.material)
+}
+const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.pause()
  else sound.play()
@@ -81,8 +94,26 @@ function followSpell(){
 }
 orbit.addEventListener('start',()=>shot=null)
 castButton.onclick=()=>cast()
-const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
+const keys=['Trundle','Closet','Flower lid','Pink noise','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
+function windowsView(){
+ shot=null
+ orbit.target.set(79,53,-5)
+ cam.position.set(79,203,-455)
+ cam.zoom=Math.min(2.28,2.15*Math.max(1,innerWidth/innerHeight))
+ cam.updateProjectionMatrix();orbit.update();dirty=true
+}
+const curtainButton=document.createElement('button')
+curtainButton.textContent='Curtains'
+curtainButton.setAttribute('aria-pressed','false')
+function drawCurtains(index){
+ if(index===undefined)windowsView()
+ const shut=curtains.toggle(index)
+ curtainButton.setAttribute('aria-pressed',curtains.pressed)
+ effects.action('Curtains',shut)
+}
+curtainButton.onclick=()=>drawCurtains()
+document.querySelector('nav').append(curtainButton)
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,Math.min(5.7,2.42*Math.max(1,innerWidth/innerHeight)),40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
  ['Hello',79,65,0,0,-360,Math.min(14,10.5*Math.max(1,innerWidth/innerHeight)),40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
@@ -90,8 +121,29 @@ for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,2
  button.onclick=()=>{shot=null;orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
  document.querySelector('nav').append(button)
 }
-function toggle(i){if(i<2 || i===3)shot=null;active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
-document.querySelector('#reset').onclick=()=>{shot=null;spell.cancel();sound.stop();castButton.disabled=false;dirty=true;active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
+const windowsButton=document.createElement('button')
+windowsButton.textContent=windowsButton.dataset.toy='Windows'
+windowsButton.onclick=windowsView
+document.querySelector('nav').append(windowsButton)
+function toggle(i){
+ if(i<2 || i===3)shot=null
+ active[i]=!active[i]
+ effects.action(keys[i],active[i])
+ buttons[i].setAttribute('aria-pressed',active[i])
+ if(i===1 && active[i])view(315,-172)
+ if(i===3 && active[i])view(175,-310,1.35)
+ if(i===0 && active[i])view(-172,320)
+ if(i===4)document.body.classList.toggle('night',active[i])
+}
+document.querySelector('#reset').onclick=()=>{
+ shot=null;effects.reset();spell.cancel();sound.stop();castButton.disabled=false
+ active.fill(false)
+ for(const button of buttons)button.setAttribute('aria-pressed',false)
+ document.body.classList.remove('night')
+ curtains.reset()
+ curtainButton.setAttribute('aria-pressed','false')
+ dirty=true;view(264,291)
+}
 // Use the same controls for the 3D objects and keyboard-accessible buttons.
 const targets=new Map()
 function bindControl(label,...roots){
@@ -103,11 +155,19 @@ function bindControl(label,...roots){
 bindControl('Trundle','Trundle','Elora_Twin')
 bindControl('Closet','Closet','ClosetDoor1','ClosetDoor-1')
 bindControl('Flower lid','Flower_box','FlowerLid')
-bindControl('Pink light','NoiseMachine')
+bindControl('Pink noise','NoiseMachine')
 bindControl('Stars','Projector')
 bindControl('Lamp','Reading_lamp')
 bindControl('Main light','Entry_switch','Pendant')
 for(const name of ['Magic_wand','Wand_rest'])targets.set(get(name),'cast')
+panes.forEach((w,index)=>{
+ for(const part of w.children){
+  // Ignore the wall sections above and below the opening. Include the sash,
+  // sill and rod so even a tap centered on the crossbar moves the curtains.
+  if(/^(Drape|Oak_|Sky)/.test(part.name) ||
+     (part.position.y>=27 && part.position.y<=90))targets.set(part,{window:index})
+ }
+})
 const ray=new T.Raycaster()
 function pickControl(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
@@ -127,6 +187,7 @@ function pickControl(e){
 listenForTap(r.domElement,e=>{
  const control=pickControl(e)
  if(control==='cast')cast()
+ else if(control?.window!==undefined)drawCurtains(control.window)
  else if(control!==undefined)toggle(control)
 })
 r.domElement.addEventListener('pointermove',e=>{
@@ -144,7 +205,14 @@ if(spell.active && !document.hidden){
  castButton.disabled=spell.active
  dirty=true
 }
-values.forEach((v,i)=>{let d=Number(active[i])-v;if(d){dirty=true;values[i]+=Math.sign(d)*Math.min(Math.abs(d),dt*1.32)}})
+if(curtains.step(Math.min(.14,elapsed)))dirty=true
+values.forEach((v,i)=>{
+ const d=Number(active[i])-v
+ if(!d)return
+ dirty=true
+ const step=i<3?Math.min(.14,elapsed)*[.79,1.15,1.45][i]:dt*1.32
+ values[i]+=Math.sign(d)*Math.min(Math.abs(d),step)
+})
 if(!dirty)return;dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
 get('Trundle').position.z=-113+46.5*t;get('ClosetDoor1').rotation.y=-.91*c;get('ClosetDoor-1').rotation.y=.81*c;get('FlowerLid').position.y=13+8*f
@@ -162,6 +230,12 @@ dome.material.emissive.set(0x1643c9).multiplyScalar(.78*star)
 apertures.material.emissive.set(0x9ddfff).multiplyScalar(3*star)
 projectorGlow.intensity=235*star
 sky.intensity=2.1-1.33*n-.16*main*(1-n);sky.color.set(0xfff6ed).lerp(new T.Color(0x747be9),n);sun.intensity=2-1.76*n
+const filtered=curtains.closed*(1-n)
+sky.intensity*=1-.22*filtered
+sun.intensity*=1-.54*filtered
+for(const mat of outside){
+ mat.color.setRGB(1.65,1.65,1.65).lerp(new T.Color(.28,.42,.74),n)
+}
 const glow=spell.glow
 if(glow>0){
  sky.color.lerp(new T.Color(0x8199ff),.61*glow)

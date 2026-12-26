@@ -85,3 +85,17 @@ assert abs(lowest(wand)-23.7)<.1
 assert all(59<pt.x<99 and 10<pt.y<20 for o in wand.children if o.type=='MESH'
            for pt in (o.matrix_world@Vector(v) for v in o.bound_box))
 print('Wand placement checks passed')
+
+for number in (1,2):
+ window=b.data.objects.get('Window'+str(number))
+ assert window and window.parent==b.data.objects['WallSouth'], 'Window needs its own curtain controls'
+ for part in ['Oak leaves','Oak limbs','Sky']:
+  assert any(o.name.startswith(part) and o.type=='MESH' for o in window.children), part
+ panels=[o for o in window.children if o.name.startswith('Drape')]
+ assert len(panels)==2
+ for frame,opened in [(1,True),(48,False),(135,True)]:
+  s.frame_set(frame)
+  for panel in panels:
+   assert 20<abs(panel.location.x)<22
+   assert 5<abs(panel.scale.x)*21<8 if opened else abs(panel.scale.x)*21>=21
+print('Curtains and oak canopies passed')

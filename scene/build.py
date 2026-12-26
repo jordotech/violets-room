@@ -102,14 +102,7 @@ for k in [1,-1]:
  E(2,k*29,37,3,3,3,black);motion(P,'rotation_euler',2,-k*(.91 if k==1 else .81))
 group('WallSouth')
 for x,w in [(14,28),(79,32),(143.5,27)]:wall(x,-1.5,w,3)
-for x in [45.5,112.5]:
- B(x,-1.5,14,35,3,28,cream);B(x,-1.5,97,35,3,22,cream)
- B(x,-1.5,57,35,1,58,blue);B(x,0,57,1,1,58,milk)
- for z in (28,57,86):B(x,0,z,37,2,2,milk)
- for i in range(14):B(x,1,85-i*1.65,35,1,1.4,'ece0d5')
- L((x-22,3,90),(x+22,3,90),1,black)
- for k in [-1,1]:
-  for i in range(6):B(x+k*(9+i*2),3.8+1.1*(i%2),46,3,2.5,87,['ebbbc2','eac5c8'][i%2],1)
+exec(open('windows.py').read())
 group('Storybook rug',(78,68,0))
 B(0,0,.36,113,90,.72,'f4d4c8',.35)
 for k in [-1,1]:

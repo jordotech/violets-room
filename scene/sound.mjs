@@ -1,22 +1,26 @@
 // Use one embedded recording. A tap must call play() in the same gesture on iPad.
-export function createSpellSound(track,button,spell){
+export function createSpellSound(track,button,spell,effects){
  let muted=false,waiting=false,request=0
  function update(){
   const enabled=!muted && !waiting
   button.setAttribute('aria-pressed',enabled)
-  button.title=enabled?'Mute wand sounds':'Play wand sounds'
+  button.title=enabled?'Mute room sounds':'Play room sounds'
  }
  function play(){
-  if(!spell.active || muted || waiting)return
+  if(muted || waiting)return
+  effects?.play()
+  if(!spell.active)return
   const id=++request
   track.currentTime=spell.time
   track.play().catch(()=>{
    if(id!==request)return
+   effects?.pause()
    waiting=true
    update()
   })
  }
  function pause(){
+  effects?.pause()
   request++
   track.pause()
  }
@@ -31,6 +35,7 @@ export function createSpellSound(track,button,spell){
  return {
   start(preview=false){
    waiting=preview
+   if(preview)effects?.pause()
    update()
    play()
   },
@@ -42,7 +47,9 @@ export function createSpellSound(track,button,spell){
   },
   pause,play,
   stop(){
-   pause()
+   request++
+   track.pause()
+   if(waiting && !muted)effects?.play()
    track.currentTime=0
    waiting=false
    update()

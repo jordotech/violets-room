@@ -2,7 +2,13 @@
 
 [Explore the room](https://jordotech.github.io/violets-room/) · [See the poster](https://jordotech.github.io/violets-room/#poster) · [Four-color print](https://jordotech.github.io/violets-room/#kitty) · [Sloth garland](https://jordotech.github.io/violets-room/#sloths) · [Framed Hello!! print](https://jordotech.github.io/violets-room/#hello)
 
-A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink light**. The poster uses illustrated keepsakes.
+A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
+
+[Look through the windows](https://jordotech.github.io/violets-room/#windows)
+
+Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Closing the curtains softens the daylight. **Windows** returns to the oak view without moving the curtains.
+
+Tap the sound machine or **Pink noise** to fade in continuous pink noise with the pink glow. Tap again to fade it out. The closet, trundle, curtains, flower box, lamp and main light have individual sounds. The projector is silent. The speaker button controls all sounds, including the wand. **Reset view** stops playback and opens the curtains.
 
 [Play the wand spell](https://jordotech.github.io/violets-room/#magic) · [Find the wand on the vanity](https://jordotech.github.io/violets-room/#vanity)
 
@@ -33,7 +39,7 @@ npm ci
 
 Set `BLENDER` to the Blender executable if it is installed outside the default macOS location. The build **overwrites** the saved scene, preview and published HTML. Save any manual Blender edits separately before running it.
 
-For touch controls and the wand spell, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
+For touch controls, curtains, sounds and the wand spell, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
 
 The scene generator uses inches. Edit `scene/build.py` for layout, `scene/poster.py` for the lettering and shelf, `scene/pop_print.py` for the four-panel print, and `scene/gherkin.py` for the pickle. The script checks the closet, trundle, vanity, pickle and poster before bundling the viewer. The model and controls share object names in `scene/viewer.js`.
 
@@ -42,6 +48,10 @@ The garland is modeled in `scene/garland.py`. The frame in `scene/hello.py` uses
 The planetarium is built by `scene/planetarium.py`. It uses `assets/planetarium.png`, exported from the SVG at 1000 × 1100. Lighting interactions run in the HTML viewer. The projection in `scene/stars.js` uses surface positions relative to the dome so the pattern stays fixed while orbiting.
 
 The wand and stand are modeled in `scene/wand.py`. The browser animates the wand, strokes and falling sparkles in `scene/magic.mjs`. The spell uses the exported `Spell_tip` marker for its trails and samples the visible room surfaces when the strokes burst.
+
+The pleats and layered oak canopy are built in `scene/windows.py`. Frame 1 shows the curtains open and frame 48 shows them drawn. The outdoor view uses colored geometry. The browser animates the two pairs independently in `scene/curtains.mjs`.
+
+The room effects are embedded from `assets/room.wav` as ten consecutive 1.4-second clips. Preserve the order in `scene/room-sounds.mjs` when editing the reel. The same module generates a seamless pink noise loop on demand.
 
 The original sound effects in `assets/wand.mp3` are embedded in the HTML. The 13.4-second mix follows the three flicks at 1.94, 2.62 and 3.38 seconds and the burst at 6.8 seconds. If you change the animation timing, update the mix too. `scene/sound.mjs` keeps playback aligned with the animation and stops it on reset.
 
