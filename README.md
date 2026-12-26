@@ -4,6 +4,10 @@
 
 A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink light**. The poster uses illustrated keepsakes.
 
+[Play the wand spell](https://jordotech.github.io/violets-room/#magic) · [Find the wand on the vanity](https://jordotech.github.io/violets-room/#vanity)
+
+Tap the wand or its flower stand, or press **Magic**. The camera follows the wand as it rises, then pulls back to show the trails and falling sparkles. Drag to take over the view. Use **Reset view** to end the spell early, or wait about 13 seconds to cast again.
+
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 
 Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** dims daylight independently. **Pendant** shows or hides the ceiling fixture so you can see past it. The fixture itself also toggles the main light. **Reset view** turns all lights off and restores daylight.
@@ -27,12 +31,14 @@ npm ci
 
 Set `BLENDER` to the Blender executable if it is installed outside the default macOS location. The build **overwrites** the saved scene, preview and published HTML. Save any manual Blender edits separately before running it.
 
-For touch controls, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
+For touch controls and the wand spell, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
 
 The scene generator uses inches. Edit `scene/build.py` for layout, `scene/poster.py` for the lettering and shelf, `scene/pop_print.py` for the four-panel print, and `scene/gherkin.py` for the pickle. The script checks the closet, trundle, vanity, pickle and poster before bundling the viewer. The model and controls share object names in `scene/viewer.js`.
 
 The garland is modeled in `scene/garland.py`. The frame in `scene/hello.py` uses `assets/hello.png`. If you edit the vector artwork in `assets/hello.svg`, export it as a 1500 × 760 PNG before rebuilding.
 
 The planetarium is built by `scene/planetarium.py`. It uses `assets/planetarium.png`, exported from the SVG at 1000 × 1100. Lighting interactions run in the HTML viewer. The projection in `scene/stars.js` uses surface positions relative to the dome so the pattern stays fixed while orbiting.
+
+The wand and stand are modeled in `scene/wand.py`. The browser animates the wand, strokes and falling sparkles in `scene/magic.mjs`. The spell uses the exported `Spell_tip` marker for its trails and samples the visible room surfaces when the strokes burst.
 
 GitHub Pages serves `docs/` on `main`. Rebuild and commit the updated HTML with source changes. Three.js is distributed under its [MIT license](docs/three-license.txt).

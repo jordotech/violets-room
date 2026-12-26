@@ -2,6 +2,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoomControls,listenForTap,configureRoomOrbit} from './gestures.mjs'
 import {installStars} from './stars.js'
+import {createSpell} from './magic.mjs'
 import data from './room.glb'
 const loading=document.getElementById('loading')
 function loadError(){loading.textContent='Could not open the room. Try reloading in a browser with WebGL 2 enabled.'}
@@ -40,17 +41,49 @@ const shade=get('Lamp_shade'),globe=get('Ceiling_globe'),plate=get('Entry_switch
 const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
 for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
 const stars=installStars(room,dome)
+const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
+castButton.disabled=false
+let shot=null
+function cast(){
+ if(spell.active)return
+ const direction=cam.position.clone().sub(orbit.target)
+ const yaw=Math.atan2(direction.x,direction.z)
+ if(!spell.start(yaw))return
+ castButton.disabled=true
+ // Follow the rising wand, then ease back to show the whole shower.
+ const target=orbit.target.clone()
+ if(cam.zoom>3 || (cam.zoom>1.55 && target.distanceTo(get('Magic_wand').position)>50)){
+  target.copy(get('Magic_wand').position)
+  cam.zoom=2.9
+ }
+ shot={target,yaw,zoom:cam.zoom,angle:orbit.getPolarAngle()}
+ dirty=true
+}
+function followSpell(){
+ const t=spell.time
+ const focus=T.MathUtils.smoothstep(t,0,1.25)
+ const wide=T.MathUtils.smoothstep(t,1.85,3.98)
+ const yaw=shot.yaw,angle=T.MathUtils.lerp(shot.angle,1.02,focus)
+ orbit.target.copy(shot.target).lerp(new T.Vector3(80,52,-42),focus).lerp(center,wide)
+ cam.position.setFromSphericalCoords(450,angle,yaw).add(orbit.target)
+ const close=T.MathUtils.lerp(shot.zoom,2.38,focus)
+ cam.zoom=T.MathUtils.lerp(close,1,wide)
+ cam.updateProjectionMatrix();orbit.update()
+ if(wide===1)shot=null
+}
+orbit.addEventListener('start',()=>shot=null)
+castButton.onclick=cast
 const keys=['Trundle','Closet','Flower lid','Pink light','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,Math.min(5.7,2.42*Math.max(1,innerWidth/innerHeight)),40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
  ['Hello',79,65,0,0,-360,Math.min(14,10.5*Math.max(1,innerWidth/innerHeight)),40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
- button.onclick=()=>{orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
+ button.onclick=()=>{shot=null;orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
  document.querySelector('nav').append(button)
 }
-function toggle(i){active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
-document.querySelector('#reset').onclick=()=>{active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
+function toggle(i){if(i<2 || i===3)shot=null;active[i]=!active[i];buttons[i].setAttribute('aria-pressed',active[i]);if(i===1&&active[i])view(315,-172);if(i===3&&active[i])view(175,-310,1.35);if(i===0&&active[i])view(-172,320);if(i===4)document.body.classList.toggle('night',active[i])}
+document.querySelector('#reset').onclick=()=>{shot=null;spell.cancel();castButton.disabled=false;dirty=true;active.forEach((a,i)=>{if(a)toggle(i)});view(264,291)}
 // Use the same controls for the 3D objects and keyboard-accessible buttons.
 const targets=new Map()
 function bindControl(label,...roots){
@@ -66,6 +99,7 @@ bindControl('Pink light','NoiseMachine')
 bindControl('Stars','Projector')
 bindControl('Lamp','Reading_lamp')
 bindControl('Main light','Entry_switch','Pendant')
+for(const name of ['Magic_wand','Wand_rest'])targets.set(get(name),'cast')
 const ray=new T.Raycaster()
 function pickControl(e){
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
@@ -84,7 +118,8 @@ function pickControl(e){
 }
 listenForTap(r.domElement,e=>{
  const control=pickControl(e)
- if(control!==undefined)toggle(control)
+ if(control==='cast')cast()
+ else if(control!==undefined)toggle(control)
 })
 r.domElement.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse' && !e.buttons)r.domElement.style.cursor=pickControl(e)===undefined?'grab':'pointer'
@@ -92,7 +127,13 @@ r.domElement.addEventListener('pointermove',e=>{
 let last=0,dirty=true;orbit.addEventListener('change',()=>dirty=true);addEventListener('resize',()=>dirty=true)
 function loop(now){
 requestAnimationFrame(loop)
-const dt=Math.min(.06,(now-last)/1000);last=now
+const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed);last=now
+if(spell.active){
+ spell.step(Math.min(elapsed,.14))
+ if(shot)followSpell()
+ castButton.disabled=spell.active
+ dirty=true
+}
 values.forEach((v,i)=>{let d=Number(active[i])-v;if(d){dirty=true;values[i]+=Math.sign(d)*Math.min(Math.abs(d),dt*1.32)}})
 if(!dirty)return;dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
@@ -111,9 +152,16 @@ dome.material.emissive.set(0x1643c9).multiplyScalar(.78*star)
 apertures.material.emissive.set(0x9ddfff).multiplyScalar(3*star)
 projectorGlow.intensity=235*star
 sky.intensity=2.1-1.33*n-.16*main*(1-n);sky.color.set(0xfff6ed).lerp(new T.Color(0x747be9),n);sun.intensity=2-1.76*n
+const glow=spell.glow
+if(glow>0){
+ sky.color.lerp(new T.Color(0x8199ff),.61*glow)
+ sky.intensity*=1-.39*glow;sun.intensity*=1-.72*glow
+ mainLight.intensity*=1-.48*glow
+}
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
 }
+if(location.hash==='#magic')cast()
 if(location.hash==='#stars'){
  toggle(keys.indexOf('Night'))
  toggle(keys.indexOf('Stars'))

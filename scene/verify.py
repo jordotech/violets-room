@@ -76,3 +76,12 @@ assert len([o for o in switch.children if o.name.startswith('Rocker')])==2
 assert b.data.objects['Lamp shade'].parent==b.data.objects['Reading lamp']
 assert b.data.objects['Ceiling globe'].parent==b.data.objects['Pendant']
 print('Lighting control checks passed')
+
+wand=b.data.objects.get('Magic wand')
+assert wand and wand.parent is None, 'The wand must lift independently from the vanity'
+assert b.data.objects['Wand jewel'].parent==wand
+assert b.data.objects['Spell tip'].parent==wand
+assert abs(lowest(wand)-23.7)<.1
+assert all(59<pt.x<99 and 10<pt.y<20 for o in wand.children if o.type=='MESH'
+           for pt in (o.matrix_world@Vector(v) for v in o.bound_box))
+print('Wand placement checks passed')

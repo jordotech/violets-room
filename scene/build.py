@@ -277,6 +277,7 @@ soft('Knot',(9,-12,12.65),(3,3,3),whiteplush,whiteplush)
 exec(open('gherkin.py').read())
 exec(open('garland.py').read())
 exec(open('hello.py').read())
+exec(open('wand.py').read())
 b.context.view_layer.update()
 for name,goal in [('Unicorn',(24,15,13)),('Beanbag',(36,34,16))]:
  root=b.data.objects[name]
