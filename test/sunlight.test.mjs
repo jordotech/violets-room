@@ -31,14 +31,18 @@ function setup(){
  return {clock,tree,panes,sun,rug,camera,renderer}
 }
 
-test('a sunny cutaway keeps the wind moving when only the floor is visible',()=>{
+test('both sun and moon keep floor shadows moving with the window wall cut away',()=>{
  const {clock,tree,sun,camera,renderer}=setup()
  const step=createBreeze(tree,[],{matches:false},clock)
  sun.update(renderer,0,0)
  assert.ok(step(.05,camera,0,sun.visible(camera)))
  assert.ok(clock.value>0)
+ const day=clock.value
  sun.update(renderer,1,0)
- assert.ok(!step(.05,camera,0,sun.visible(camera)))
+ assert.ok(step(.05,camera,0,sun.visible(camera)))
+ assert.ok(clock.value>day)
+ sun.update(renderer,1,0)
+ assert.equal(renderer.passes.length,3)
 })
 
 test('the shadow map follows the oak clock, stays cached when paused and respects each drape',()=>{
@@ -64,5 +68,25 @@ test('the shadow map follows the oak clock, stays cached when paused and respect
  clock.value+=.08
  sun.update(renderer,0,0)
  assert.equal(renderer.passes.length,2)
+ assert.ok(!sun.visible(camera))
+})
+
+test('night blends in moonlight with the same shadow map and independent curtains',()=>{
+ const {panes,sun,rug,renderer,camera}=setup()
+ const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader}
+ rug.material.onBeforeCompile(shader)
+ for(const night of [0,.5,1]){
+  sun.update(renderer,night,0)
+  assert.equal(shader.uniforms.nightMix.value,night)
+  assert.ok(sun.visible(camera))
+ }
+ assert.equal(renderer.passes.length,1)
+ const width=shader.uniforms.paneWidth.value
+ panes[1].children[0].scale.x=1
+ sun.update(renderer,1,0)
+ assert.ok(width.x>14 && width.y===0)
+ assert.ok(sun.visible(camera))
+ panes[0].children[0].scale.x=1
+ sun.update(renderer,1,0)
  assert.ok(!sun.visible(camera))
 })

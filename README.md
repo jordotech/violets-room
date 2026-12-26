@@ -4,9 +4,9 @@
 
 A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
 
-[Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
+[Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Watch the moonlight](https://jordotech.github.io/violets-room/#moonlight) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
 
-Watch the leaves flutter in the breeze, or drag left and right to see the branches shift behind the window frames. The breeze respects your device’s Reduce Motion setting. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Each pair narrows its own patch of sunlight on the floor. The oak’s shadows move with the breeze and fade away at night. **Windows** returns to the oak view without moving the curtains.
+Watch the leaves flutter in the breeze, or drag left and right to see the branches shift behind the window frames. The breeze respects your device’s Reduce Motion setting. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Each pair narrows its own patch of light on the floor. Tap **Night** to watch the sunlight fade into soft blue moonlight as the oak’s shadows sway across the rug. **Windows** returns to the oak view without moving the curtains.
 
 Tap the sound machine or **Pink noise** to fade in continuous pink noise with the pink glow. Tap again to fade it out. The closet, trundle, curtains, flower box, lamp and main light have individual sounds. The projector is silent. The speaker button controls all sounds, including the wand. **Reset view** stops playback and opens the curtains.
 
@@ -18,7 +18,7 @@ The camera follows the wand as it rises, then pulls back to show the trails and 
 
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 
-Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** dims daylight independently. **Pendant** shows or hides the ceiling fixture so you can see past it. The fixture itself also toggles the main light. **Reset view** turns all lights off and restores daylight.
+Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** leaves all three controls independent. **Pendant** shows or hides the ceiling fixture so you can see past it. The fixture itself also toggles the main light. **Reset view** turns all lights off and restores daylight.
 
 ![A cutaway of the bedroom with an arched bed, a miniature vanity and the pink bow shelf](scene/Room.png)
 
@@ -51,7 +51,7 @@ The wand and stand are modeled in `scene/wand.py`. The browser animates the wand
 
 The window frames and pleats are built in `scene/windows.py`. Frame 1 shows the curtains open and frame 48 shows them drawn. Both windows look out at one 3D oak built in `scene/oak.py`. Its distances are estimated from the reference photo. In Blender, reveal the hidden window wall and its children to inspect the tree. In the viewer, `scene/oak.mjs` uses a stencil to show the exterior only through the openings, keeping the rest of the cutaway clear. Blender exports each leaf’s offset from its stem as `_bend`. The browser uses that offset to flutter each leaf while its branch sways. Keep `export_attributes=True` when rebuilding. The browser animates the two curtain pairs independently in `scene/curtains.mjs`.
 
-The viewer uses a fixed daytime sun angle in `scene/sunlight.mjs`. A small offscreen pass projects the same moving oak through both windows, even when the wall is hidden in the cutaway. The window openings follow the drape widths. Check the rug with each curtain open, then both closed, Night on and Reduce Motion enabled.
+Sunlight and moonlight share a fixed angle in `scene/sunlight.mjs`. A small offscreen pass projects the same moving oak through both windows, even when the wall is hidden in the cutaway. The window openings follow the drape widths. Check the rug with each curtain open, then both closed, Night on and Reduce Motion enabled.
 
 The room effects are embedded from `assets/room.wav` as ten consecutive 1.4-second clips. Preserve the order in `scene/room-sounds.mjs` when editing the reel. The same module generates a seamless pink noise loop on demand.
 

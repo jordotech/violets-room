@@ -248,7 +248,12 @@ sunlight.update(r,n,glow)
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
 }
-if(location.hash==='#sunlight'){
+if(location.hash==='#moonlight'){
+ const night=keys.indexOf('Night')
+ toggle(night)
+ values[night]=1
+}
+if(location.hash==='#sunlight' || location.hash==='#moonlight'){
  orbit.target.set(73,4,-58)
  cam.position.set(138,404,133)
  cam.zoom=Math.min(2.45,2.05*Math.max(innerWidth/innerHeight,1))

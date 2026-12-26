@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {wind,bend} from './oak.mjs'
 
-// Project along a fixed sun direction onto the window wall (z=0). Coordinates
+// Project daylight and moonlight along the same direction onto the window wall (z=0). Coordinates
 // are in inches; the same transform is used outdoors and on the receiving floor.
 const rays=new T.Vector2(.17,.94)
 const project=`
@@ -12,9 +12,9 @@ vec2 shadowUV(vec2 pane){return (pane-vec2(79.,56.))/vec2(128.,64.)+.5;}
 const floorLight=project+`
 uniform sampler2D oakShadow;
 uniform vec2 paneWidth, paneCenter;
-uniform float sunPower;
+uniform float windowPower, nightMix;
 
-vec3 dapple(vec3 light,vec3 p) {
+vec3 dapple(vec3 light,vec3 p,vec3 albedo) {
  if(p.y<-.04 || p.y>25. || p.z>0. || p.x<0. || p.x>157.)return light;
  vec2 q=atWindow(p);
  vec2 delta=abs(q.x-paneCenter);
@@ -22,7 +22,7 @@ vec3 dapple(vec3 light,vec3 p) {
  float width=delta.x<delta.y?paneWidth.x:paneWidth.y;
  if(width<=0. || dx>width+2. || q.y<27. || q.y>84.)return light;
  // Penumbra broadens from the sill towards the far edge of the rug.
- float blur=.55-.009*p.z;
+ float blur=(.55-.009*p.z)*(1.+.24*nightMix);
  float edge=min(width-dx,min(q.y-29.,82.-q.y));
  float beam=smoothstep(-blur,blur,edge)*smoothstep(0.,1.6,width);
  float sash=min(dx-.61,abs(q.y-57.)-.82);
@@ -36,7 +36,9 @@ vec3 dapple(vec3 light,vec3 p) {
  float lit=glass*(1.-shade/9.);
  vec3 cool=light*vec3(.57,.62,.73);
  vec3 warm=light*vec3(1.36,1.23,1.10)+vec3(.068,.035,.011);
- return mix(light,mix(cool,warm,lit),beam*sunPower);
+ // Add only the light reaching the floor. Branches leave the lamp and stars intact.
+ vec3 moon=light+lit*albedo*vec3(.010,.052,.18);
+ return mix(light,mix(mix(cool,warm,lit),moon,nightMix),beam*windowPower);
 }
 `
 
@@ -65,7 +67,7 @@ export function createSunlight(tree,windows,receivers,clock){
   caster.frustumCulled=false
   casters.add(caster)
  }
- const widths=new T.Vector2(),power={value:0}
+ const widths=new T.Vector2(),power={value:0},nightMix={value:0}
  const centers=new T.Vector2(...windows.map(w=>w.position.x))
  const drapes=windows.map(w=>w.children.find(o=>o.name.startsWith('Drape')))
  const materials=new Set()
@@ -75,11 +77,11 @@ export function createSunlight(tree,windows,receivers,clock){
   material.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer)
    Object.assign(shader.uniforms,{sunSlope:slope,oakShadow:{value:target.texture},
-    paneWidth:{value:widths},paneCenter:{value:centers},sunPower:power})
+    paneWidth:{value:widths},paneCenter:{value:centers},windowPower:power,nightMix})
    shader.fragmentShader=floorLight+shader.fragmentShader.replace('#include <opaque_fragment>',`
-    if(sunPower>0.){
+    if(windowPower>0.){
      vec3 roomPos=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;
-     outgoingLight=dapple(outgoingLight,roomPos);
+     outgoingLight=dapple(outgoingLight,roomPos,diffuseColor.rgb);
     }
     #include <opaque_fragment>`)
   }
@@ -96,7 +98,8 @@ export function createSunlight(tree,windows,receivers,clock){
   },
   update(renderer,night,spell){
    drapes.forEach((d,i)=>widths.setComponent(i,Math.max(0,21-21.3*d.scale.x)))
-   power.value=(1-night)*(1-.83*spell)
+   nightMix.value=night
+   power.value=1-.83*spell
    if(!power.value || !widths.lengthSq() || last===clock.value)return
    last=clock.value
    renderer.setRenderTarget(target)
