@@ -325,7 +325,7 @@ exec(open('pop_print.py').read())
 s.timeline_markers.new('Closed',frame=1);s.timeline_markers.new('Open',frame=48)
 b.context.view_layer.update()
 assert abs(b.data.objects['Trundle'].location.y-113)<.01
-b.ops.export_scene.gltf(filepath=os.path.abspath('room.glb'),export_apply=True,export_animations=False,export_cameras=False)
+b.ops.export_scene.gltf(filepath=os.path.abspath('room.glb'),export_apply=True,export_attributes=True,export_animations=False,export_cameras=False)
 for name in ['WallSouth','WallEast','Pendant','Mirror']:
  for o in [b.data.objects[name]]+list(b.data.objects[name].children_recursive):o.hide_render=True;o.hide_set(True)
 s.unit_settings.system='IMPERIAL';s.unit_settings.scale_length=.0254;s.unit_settings.length_unit='INCHES'

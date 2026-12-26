@@ -6,7 +6,7 @@ A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pi
 
 [Look through the windows](https://jordotech.github.io/violets-room/#windows)
 
-Drag left or right to see the oak branches shift behind the window frames. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Closing the curtains softens the daylight. **Windows** returns to the oak view without moving the curtains.
+Watch the leaves flutter in the breeze, or drag left and right to see the branches shift behind the window frames. The breeze respects your device’s Reduce Motion setting. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Closing the curtains softens the daylight. **Windows** returns to the oak view without moving the curtains.
 
 Tap the sound machine or **Pink noise** to fade in continuous pink noise with the pink glow. Tap again to fade it out. The closet, trundle, curtains, flower box, lamp and main light have individual sounds. The projector is silent. The speaker button controls all sounds, including the wand. **Reset view** stops playback and opens the curtains.
 
@@ -49,7 +49,7 @@ The planetarium is built by `scene/planetarium.py`. It uses `assets/planetarium.
 
 The wand and stand are modeled in `scene/wand.py`. The browser animates the wand, strokes and falling sparkles in `scene/magic.mjs`. The spell uses the exported `Spell_tip` marker for its trails and samples the visible room surfaces when the strokes burst.
 
-The window frames and pleats are built in `scene/windows.py`. Frame 1 shows the curtains open and frame 48 shows them drawn. Both windows look out at one 3D oak built in `scene/oak.py`. Its distances are estimated from the reference photo. In Blender, reveal the hidden window wall and its children to inspect the tree. In the viewer, `scene/oak.mjs` uses a stencil to show the exterior only through the openings, keeping the rest of the cutaway clear. The browser animates the two pairs independently in `scene/curtains.mjs`.
+The window frames and pleats are built in `scene/windows.py`. Frame 1 shows the curtains open and frame 48 shows them drawn. Both windows look out at one 3D oak built in `scene/oak.py`. Its distances are estimated from the reference photo. In Blender, reveal the hidden window wall and its children to inspect the tree. In the viewer, `scene/oak.mjs` uses a stencil to show the exterior only through the openings, keeping the rest of the cutaway clear. Blender exports each leaf’s offset from its stem as `_bend`. The browser uses that offset to flutter each leaf while its branch sways. Keep `export_attributes=True` when rebuilding. The browser animates the two curtain pairs independently in `scene/curtains.mjs`.
 
 The room effects are embedded from `assets/room.wav` as ten consecutive 1.4-second clips. Preserve the order in `scene/room-sounds.mjs` when editing the reel. The same module generates a seamless pink noise loop on demand.
 

@@ -5,7 +5,7 @@ import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
 import {createRoomSounds} from './room-sounds.mjs'
-import {installOak} from './oak.mjs'
+import {installOak,createBreeze} from './oak.mjs'
 import {createCurtains} from './curtains.mjs'
 import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
@@ -51,7 +51,9 @@ const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
 const effects=createRoomSounds(reel)
 const panes=[get('Window1'),get('Window2')]
 const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWith('Drape'))))
-const daylight=installOak(get('Garden_oak'),panes)
+const oak=get('Garden_oak')
+const daylight=installOak(oak,panes)
+const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),matchMedia('(prefers-reduced-motion: reduce)'))
 const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.pause()
@@ -208,7 +210,11 @@ values.forEach((v,i)=>{
  const step=i<3?Math.min(.14,elapsed)*[.79,1.15,1.45][i]:dt*1.32
  values[i]+=Math.sign(d)*Math.min(Math.abs(d),step)
 })
-if(!dirty)return;dirty=false
+const swaying=!document.hidden && breeze(Math.min(.14,elapsed),cam,curtains.closed)
+if(!dirty && !swaying)return
+// The oak casts no shadows into the room. Reuse the shadow maps on breeze-only frames.
+r.shadowMap.autoUpdate=dirty
+dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
 get('Trundle').position.z=-113+46.5*t;get('ClosetDoor1').rotation.y=-.91*c;get('ClosetDoor-1').rotation.y=.81*c;get('FlowerLid').position.y=13+8*f
 get('Pendant').visible=!!h

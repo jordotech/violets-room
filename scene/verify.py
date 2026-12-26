@@ -104,6 +104,10 @@ from mathutils.bvhtree import BVHTree
 bark=BVHTree.FromObject(b.data.objects['Oak limbs'],b.context.evaluated_depsgraph_get())
 leaves=b.data.objects['Oak leaves'].data.vertices
 assert all(bark.find_nearest(leaves[i].co)[3]<.7 for i in range(0,len(leaves),7)), 'Floating leaves'
+offset=b.data.objects['Oak leaves'].data.attributes.get('_bend')
+assert offset and offset.domain=='POINT', 'Missing per-leaf wind offsets'
+for i,v in enumerate(leaves):
+ assert (v.co-leaves[i-i%7].co-offset.data[i].vector).length<.001, 'Flutter must pivot at the twig'
 print('Shared exterior oak and side views passed')
 for number in (1,2):
  window=b.data.objects.get('Window'+str(number))

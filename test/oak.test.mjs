@@ -30,3 +30,39 @@ test('both windows frame the same oak without blocking curtain taps or the cutaw
  daylight(1)
  assert.ok(paint.color.g<noon)
 })
+
+test('breeze only redraws visible windows and pauses without a time jump',async()=>{
+ const {createBreeze}=await import('../scene/oak.mjs')
+ const tree=new T.Group()
+ const wood=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial())
+ tree.add(wood)
+ new T.Group().add(tree)
+ const pane=new T.Mesh(new T.PlaneGeometry(35,58))
+ const camera=new T.OrthographicCamera(-40,40,40,-40,.1,500)
+ camera.position.z=100
+ camera.updateMatrixWorld()
+ const motion={matches:false}
+ const breeze=createBreeze(tree,[pane],motion)
+ const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader}
+ wood.material.onBeforeCompile(shader)
+ const phase=()=>shader.uniforms.breezeTime.value
+ assert.equal(phase(),0)
+ assert.ok(breeze(.05,camera,0))
+ const start=phase()
+ assert.ok(start>0)
+ assert.ok(!breeze(.05,camera,1))
+ tree.parent.visible=false
+ assert.ok(!breeze(.05,camera,0))
+ tree.parent.visible=true
+ pane.position.x=120
+ pane.updateMatrixWorld()
+ assert.ok(!breeze(.05,camera,0))
+ pane.position.x=0
+ pane.updateMatrixWorld()
+ motion.matches=true
+ assert.ok(!breeze(.05,camera,0))
+ assert.equal(phase(),start)
+ motion.matches=false
+ assert.ok(breeze(.05,camera,.5))
+ assert.ok(Math.abs(phase()-start-.05)<.001)
+})

@@ -21,6 +21,10 @@ def garden_oak():
         m.update()
         tint=m.color_attributes.new(name='Tint',type='FLOAT_COLOR',domain='POINT')
         for item,color in zip(tint.data,colors):item.color=color
+        if name=='Oak leaves':
+            # Store the vector from the twig to each vertex before glTF reorders them.
+            bend=m.attributes.new(name='_bend',type='FLOAT_VECTOR',domain='POINT')
+            for item,delta in zip(bend.data,offsets):item.vector=delta
         for f in m.polygons:f.use_smooth=True
         m.materials.append(ink)
         obj(name,m,(0,0,0),tree)
@@ -94,6 +98,7 @@ def garden_oak():
     finish('Oak limbs')
 
     # Folded blades on twig tips, with lime sunlit tips and blue-green undersides.
+    offsets=[]
     for start,end in shoots:
         tone=rng.choice(('478456','629545','80a844','397b59','789e43','548b52'))
         sun=rng.uniform(.81,1.19)*(.72 if end.y< -77 else 1)
@@ -116,6 +121,7 @@ def garden_oak():
                 v=vertex(base+blade*.64+across*k,c,(1+.21*k)*light)
                 strip=[(a,u,mid),(mid,u,v),(mid,v,tip)]
                 faces.extend(strip if k==1 else [t[::-1] for t in strip])
+            offsets.extend(p-base for p in vertices[a:])
     finish('Oak leaves')
 
 garden_oak()
