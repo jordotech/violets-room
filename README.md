@@ -4,9 +4,9 @@
 
 A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
 
-[Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Watch the moonlight](https://jordotech.github.io/violets-room/#moonlight) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
+[Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Watch the moonlight](https://jordotech.github.io/violets-room/#moonlight) · [Watch the fireflies](https://jordotech.github.io/violets-room/#fireflies) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
 
-Watch the leaves flutter in the breeze, or drag left and right to see the branches shift behind the window frames. The breeze respects your device’s Reduce Motion setting. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Each pair narrows its own patch of light on the floor. Tap **Night** to watch the sunlight fade into soft blue moonlight as the oak’s shadows sway across the rug. **Windows** returns to the oak view without moving the curtains.
+Watch the leaves flutter in the breeze, or drag left and right to see the branches shift behind the window frames. At night, fireflies drift between the branches and blink at different times. Both the breeze and the fireflies pause with Reduce Motion enabled. Tap either window or curtain to draw or part that pair. **Curtains** moves both pairs together. Each pair narrows its own patch of light on the floor. Tap **Night** to watch the sunlight fade into soft blue moonlight as the oak’s shadows sway across the rug. **Windows** returns to the oak view without moving the curtains.
 
 Tap the sound machine or **Pink noise** to fade in continuous pink noise with the pink glow. Tap again to fade it out. The closet, trundle, curtains, flower box, lamp and main light have individual sounds. The projector is silent. The speaker button controls all sounds, including the wand. **Reset view** stops playback and opens the curtains.
 

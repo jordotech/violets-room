@@ -5,7 +5,7 @@ import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
 import {createRoomSounds} from './room-sounds.mjs'
-import {installOak,createBreeze} from './oak.mjs'
+import {installOak,createBreeze,createFireflies} from './oak.mjs'
 import {createSunlight} from './sunlight.mjs'
 import {createCurtains} from './curtains.mjs'
 import reel from '../assets/room.wav'
@@ -55,6 +55,7 @@ const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWit
 const oak=get('Garden_oak')
 const daylight=installOak(oak,panes)
 const windClock={value:0}
+const fireflies=createFireflies(oak,windClock)
 const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),matchMedia('(prefers-reduced-motion: reduce)'),windClock)
 const sunlight=createSunlight(oak,panes,['Foundation','Storybook_rug','Rug_fauna','Trundle','Play_mat','Beanbag'].map(get),windClock)
 const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
@@ -238,6 +239,7 @@ const filtered=curtains.closed*(1-n)
 sky.intensity*=1-.22*filtered
 sun.intensity*=1-.54*filtered
 daylight(n)
+fireflies(n,curtains.closed)
 const glow=spell.glow
 if(glow>0){
  sky.color.lerp(new T.Color(0x8199ff),.61*glow)
@@ -248,7 +250,7 @@ sunlight.update(r,n,glow)
 r.render(scene,cam)
 if(loading.isConnected)loading.remove()
 }
-if(location.hash==='#moonlight'){
+if(location.hash==='#moonlight' || location.hash==='#fireflies'){
  const night=keys.indexOf('Night')
  toggle(night)
  values[night]=1
@@ -259,6 +261,7 @@ if(location.hash==='#sunlight' || location.hash==='#moonlight'){
  cam.zoom=Math.min(2.45,2.05*Math.max(innerWidth/innerHeight,1))
  cam.updateProjectionMatrix();orbit.update()
 }
+if(location.hash==='#fireflies')windowsView()
 if(location.hash==='#magic')cast(true)
 if(location.hash==='#stars'){
  toggle(keys.indexOf('Night'))

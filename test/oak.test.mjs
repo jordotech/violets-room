@@ -66,3 +66,51 @@ test('breeze only redraws visible windows and pauses without a time jump',async(
  assert.ok(breeze(.05,camera,.5))
  assert.ok(Math.abs(phase()-start-.05)<.001)
 })
+
+test('fireflies stay outside behind the window mask and never intercept curtain taps',async()=>{
+ const {createFireflies}=await import('../scene/oak.mjs')
+ const wall=new T.Group(),tree=new T.Group()
+ wall.add(tree)
+ const update=createFireflies(tree,{value:0})
+ const lights=wall.getObjectByName('Fireflies')
+ assert.equal(lights.parent,wall)
+ assert.equal(lights.material.stencilFunc,T.EqualStencilFunc)
+ assert.equal(lights.material.stencilRef,1)
+ assert.ok(lights.material.stencilWrite && lights.material.depthTest && !lights.material.depthWrite)
+ assert.equal(lights.castShadow,false)
+ update(0,0)
+ assert.equal(lights.visible,false)
+ update(1,.5)
+ assert.ok(lights.visible)
+ const ray=new T.Raycaster(new T.Vector3(0,0,100),new T.Vector3(0,0,-1))
+ assert.equal(ray.intersectObject(lights).length,0)
+ update(1,1)
+ assert.equal(lights.visible,false)
+})
+
+test('both sides of the oak have staggered flashes that pause with the breeze',async()=>{
+ const {createFireflies}=await import('../scene/oak.mjs')
+ const wall=new T.Group(),tree=new T.Group(),clock={value:0}
+ wall.add(tree)
+ const update=createFireflies(tree,clock)
+ const flies=wall.getObjectByName('Fireflies').geometry.getAttribute('glow')
+ const peak=new Array(flies.count).fill(0)
+ const low=new Array(flies.count).fill(1)
+ for(let frame=0;frame<150;frame++){
+  clock.value=frame/24
+  update(1,0)
+  const lit=[0,0]
+  for(let i=0;i<flies.count;i++){
+   const brightness=flies.getW(i)
+   assert.ok(flies.getZ(i)>6 && brightness>=0 && brightness<=1)
+   peak[i]=Math.max(peak[i],brightness)
+   low[i]=Math.min(low[i],brightness)
+   if(brightness>.2)lit[Number(flies.getX(i)>0)]++
+  }
+  assert.ok(lit.every(n=>n>0 && n<flies.count/2))
+ }
+ assert.ok(peak.every(v=>v>.8) && low.every(v=>v<.02))
+ const frozen=flies.array.slice()
+ update(1,0)
+ assert.deepEqual(flies.array,frozen)
+})

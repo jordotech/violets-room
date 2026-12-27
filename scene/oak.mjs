@@ -85,3 +85,68 @@ export function createBreeze(tree,panes,reducedMotion,clock={value:0}){
   return true
  }
 }
+
+// Small clearings around the oak, in inches relative to its trunk. Vary depth
+// so leaves can hide a glow and the lights move past each other on orbit.
+const clearings=[
+ [-42,63,32],[-28,35,19],[-37,51,39],[-23,66,24],
+ [-45,32,27],[-30,52,35],[-39,42,18],[-26,24,34],
+ [-40,57,21],[-24,39,42],[-34,30,46],[-22,51,23],
+ [25,48,23],[42,28,36],[38,61,26],[27,26,27],
+ [45,55,33],[36,39,19],[23,62,37],[44,39,31],
+ [29,53,43],[39,24,25],[22,38,20],[41,47,38]
+]
+
+export function createFireflies(tree,clock){
+ // A single draw of camera-facing glows. Keep them out of the oak's shadow pass.
+ const geometry=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1))
+ const glow=new T.InstancedBufferAttribute(new Float32Array(clearings.length*4),4)
+ geometry.setAttribute('glow',glow)
+ geometry.instanceCount=clearings.length
+ const material=new T.ShaderMaterial({
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+  stencilWrite:true,stencilRef:1,stencilFunc:T.EqualStencilFunc,
+  vertexShader:`
+   attribute vec4 glow;
+   varying vec2 offset;
+   varying float flash;
+   void main(){
+    offset=position.xy*2.;
+    flash=glow.w;
+    vec4 center=modelViewMatrix*vec4(glow.xyz,1.);
+    center.xy+=position.xy*(4.+3.*flash);
+    gl_Position=projectionMatrix*center;
+   }`,
+  fragmentShader:`
+   varying vec2 offset;
+   varying float flash;
+   void main(){
+    float r2=dot(offset,offset);
+    float halo=.48*exp(-5.*r2)+.43*exp(-30.*r2);
+    float core=1.-smoothstep(.002,.021,r2);
+    vec3 light=vec3(1.,.88,.21)*halo+vec3(1.,1.,.68)*core;
+    gl_FragColor=vec4(light,flash);
+   }`
+ })
+ const lights=new T.Mesh(geometry,material)
+ lights.name='Fireflies'
+ lights.position.copy(tree.position)
+ lights.frustumCulled=false
+ lights.raycast=()=>{}
+ tree.parent.add(lights)
+ return (night,closed)=>{
+  const dusk=T.MathUtils.smoothstep(night,.55,1)
+  lights.visible=dusk>0 && closed<1 && tree.parent.visible
+  if(!lights.visible)return
+  const t=clock.value
+  clearings.forEach(([x,y,z],i)=>{
+   const phase=i*2.4
+   const cycle=t*(1.65+.37*Math.sin(i*5))+phase
+   const pulse=.5+.5*Math.cos(cycle+.31*Math.sin(t*.94+phase))
+   const drift=t*.73+phase
+   glow.setXYZW(i,x+2.4*Math.sin(drift),y+1.55*Math.sin(1.42*drift)+.45*Math.sin(3*t+i),
+    z+1.8*Math.cos(.83*drift),dusk*pulse**3)
+  })
+  glow.needsUpdate=true
+ }
+}
