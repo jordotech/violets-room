@@ -2,7 +2,7 @@
 
 [Explore the room](https://jordotech.github.io/violets-room/) · [See the poster](https://jordotech.github.io/violets-room/#poster) · [Four-color print](https://jordotech.github.io/violets-room/#kitty) · [Sloth garland](https://jordotech.github.io/violets-room/#sloths) · [Framed Hello!! print](https://jordotech.github.io/violets-room/#hello)
 
-A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Tap **Hide controls** or press Escape for an unobstructed view. **Show controls** brings the buttons back without resetting your view or the lights. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
+A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Tap **Hide controls** or press Escape for an unobstructed view. **Show controls** brings the buttons back without resetting your view or the lights. The drawer opens on **Animations** for room effects, lights and sounds. Choose **Camera** for close-ups and window views. Switch tabs without moving the camera or interrupting an effect. The poster uses illustrated keepsakes.
 
 [Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Watch the moonlight](https://jordotech.github.io/violets-room/#moonlight) · [Watch the fireflies](https://jordotech.github.io/violets-room/#fireflies) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
 

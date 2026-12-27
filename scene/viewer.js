@@ -25,6 +25,28 @@ function view(x,z,zoom=1){orbit.target.copy(center);cam.position.copy(center).ad
 view(264,291)
 const drawer=document.querySelector('#drawerToggle')
 const toolbar=document.querySelector('#toolbar'),controls=document.querySelector('#controls')
+const animations=document.querySelector('#animations')
+const cameraViews=document.querySelector('#camera')
+const tabs=[...controls.querySelectorAll('[role=tab]')]
+function selectTab(selected){
+ for(const tab of tabs){
+  const current=tab===selected
+  tab.setAttribute('aria-selected',current)
+  tab.tabIndex=current?0:-1
+  document.getElementById(tab.getAttribute('aria-controls')).hidden=!current
+ }
+}
+for(const tab of tabs){
+ tab.onclick=()=>selectTab(tab)
+ tab.onkeydown=e=>{
+  const index=tabs.indexOf(tab)
+  const next={ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key]
+  if(next===undefined)return
+  e.preventDefault()
+  selectTab(tabs[next])
+  tabs[next].focus()
+ }
+}
 const canvas=r.domElement
 function resize(){
  const {clientWidth:w,clientHeight:h}=canvas
@@ -129,7 +151,7 @@ function followSpell(){
 orbit.addEventListener('start',()=>shot=null)
 castButton.onclick=()=>cast()
 const keys=['Trundle','Closet','Flower lid','Pink noise','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
-const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);document.querySelector('nav').append(el);return el})
+const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);animations.append(el);return el})
 function windowsView(){
  shot=null
  orbit.target.set(79,53,-5)
@@ -147,7 +169,7 @@ function drawCurtains(index){
  effects.action('Curtains',shut)
 }
 curtainButton.onclick=()=>drawCurtains()
-document.querySelector('nav').append(curtainButton)
+animations.append(curtainButton)
 const lavaButton=document.createElement('button')
 lavaButton.textContent='Floor is lava'
 function setLava(active){
@@ -158,25 +180,25 @@ function setLava(active){
 function toggleLava(){setLava(lavaButton.getAttribute('aria-pressed')!=='true')}
 lavaButton.setAttribute('aria-pressed','false')
 lavaButton.onclick=toggleLava
-document.querySelector('nav').append(lavaButton)
+animations.append(lavaButton)
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,2.42,40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
  ['Hello',79,65,0,0,-360,10.5,40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
  button.onclick=()=>{shot=null;orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
- document.querySelector('nav').append(button)
+ cameraViews.append(button)
 }
 const windowsButton=document.createElement('button')
 windowsButton.textContent=windowsButton.dataset.toy='Windows'
 windowsButton.onclick=windowsView
-document.querySelector('nav').append(windowsButton)
+cameraViews.append(windowsButton)
 const fairyButton=document.createElement('button')
 fairyButton.textContent='Fairies'
 fairyButton.onclick=()=>{
  if(!active[2])toggle(2)
  else fairyPending=true
 }
-document.querySelector('nav').append(fairyButton)
+animations.append(fairyButton)
 function toggle(i){
  if(i<2 || i===3)shot=null
  active[i]=!active[i]

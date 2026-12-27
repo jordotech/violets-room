@@ -54,7 +54,7 @@ footer{
 nav{
  --pane-top:#fff9f296;--pane-bottom:#ffebe44d;--pane-rim:#fff9f2bf;
  --tile:#fff8f049;--tile-rim:#ffffff86;
- width:100%;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;
+ width:100%;display:grid;gap:7px;--columns:12;--views:10;--spacing:5px;
  padding:8px;border-radius:24px;pointer-events:none;
  border-color:var(--pane-rim);background:linear-gradient(162deg,var(--pane-top),var(--pane-bottom));
  box-shadow:inset 0 1px 0 #ffffff70,0 9px 24px #391e2c26;
@@ -71,11 +71,20 @@ nav button{
  background-color:var(--tile);border:1px solid var(--tile-rim)
 }
 nav button[aria-pressed=true]{border-color:transparent}
+[role=tablist]{
+ display:flex;justify-self:center;padding:3px;border-radius:24px;
+ background:#52273d14;box-shadow:inset 0 1px 3px #36162f1a
+}
+nav [role=tab]{width:116px;background:transparent;border:0;border-radius:22px}
+nav [aria-selected=true]{background:#fffaf5;color:#792c50;box-shadow:0 2px 6px #46152b26}
+.night [role=tablist]{background:#160d2799}
+.night [aria-selected=true]{background:#f9d9eb;color:#4c1d3e}
+[role=tabpanel]{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:var(--spacing)}
+#camera{--columns:var(--views)}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(.93)}.night button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ffffff70}}
-@container (max-width:810px){nav{padding:6px;gap:4px}nav button{font-size:12px}}
-@container (max-width:660px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
-@container (max-width:470px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@container (max-width:350px){nav{gap:3px;padding:4px}nav button{font-size:10px;padding:0;letter-spacing:-.2px}}
+@container (max-width:820px){nav{--columns:6;--views:5;padding:6px;--spacing:4px}nav button{font-size:12px}}
+@container (max-width:460px){nav{--columns:4;--views:4}}
+@container (max-width:350px){nav{--spacing:3px;padding:4px}nav button{font-size:11px;padding:0 1px}}
 @media(max-width:560px),(max-height:540px){
  header{font-size:11px}
  h1{font-size:23px}
@@ -91,9 +100,10 @@ nav button[aria-pressed=true]{border-color:transparent}
  h1{margin:0}
  header small{display:none}
  nav{padding:4px;gap:3px}
- @container (min-width:546px) and (max-width:660px){
-  nav{grid-template-columns:repeat(11,minmax(0,1fr))}
-  nav button{font-size:10px;padding:0;letter-spacing:-.2px}
+ [role=tablist]{padding:0}
+ @container (min-width:775px){
+  nav{--columns:12;--views:10}
+  nav button{font-size:11px;padding:0 1px}
  }
 }
 @media(max-height:540px) and (min-width:560px) and (min-aspect-ratio:3/2){
@@ -110,6 +120,13 @@ nav button[aria-pressed=true]{border-color:transparent}
   <span>Hide controls</span>
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 5-5 5 5"/></svg>
  </button>
- <nav id="controls" aria-label="Room controls"></nav>
+ <nav id="controls" aria-label="Room controls">
+  <div role="tablist" aria-label="Control groups">
+   <button role="tab" id="animations-tab" aria-controls="animations" aria-selected="true">Animations</button>
+   <button role="tab" id="camera-tab" aria-controls="camera" aria-selected="false" tabindex="-1">Camera</button>
+  </div>
+  <div role="tabpanel" id="animations" aria-labelledby="animations-tab"></div>
+  <div role="tabpanel" id="camera" aria-labelledby="camera-tab" hidden></div>
+ </nav>
 </footer>
 <script>
