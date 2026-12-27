@@ -75,6 +75,7 @@ assert switch and switch.parent==b.data.objects['WallNorth'], 'Missing main ligh
 assert len([o for o in switch.children if o.name.startswith('Rocker')])==2
 assert b.data.objects['Lamp shade'].parent==b.data.objects['Reading lamp']
 assert b.data.objects['Ceiling globe'].parent==b.data.objects['Pendant']
+assert all(not part.hide_render and not part.visible_shadow for part in b.data.objects['Pendant'].children_recursive)
 print('Lighting control checks passed')
 
 wand=b.data.objects.get('Magic wand')

@@ -24,7 +24,7 @@ Press **Fairies** or open the flower box to release three tiny fairies. Pink vis
 
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 
-Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** leaves all three controls independent. **Pendant** shows or hides the ceiling fixture so you can see past it. The fixture itself also toggles the main light. **Reset view** turns all lights off and restores daylight.
+Click the planetarium on the rug, the reading lamp or the switch by the entrance. **Stars**, **Lamp** and **Main light** operate the same three controls. **Night** leaves all three controls independent. The ceiling pendant stays visible and casts no shadow. Tap it to toggle **Main light**. **Reset view** turns all lights off and restores daylight.
 
 ![A cutaway of the bedroom with an arched bed, a miniature vanity and the pink bow shelf](scene/Room.png)
 

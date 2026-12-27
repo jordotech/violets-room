@@ -79,7 +79,6 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 sun.position.set(42,280,32);sun.target.position.copy(center);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:550});sun.shadow.normalBias=.16
 pink.position.set(96,29,-19);lamp.position.set(149,13,-73)
 const mainLight=new T.PointLight(0xffe5bd,0,205,2),projectorGlow=new T.PointLight(0x246dff,0,26,2)
-mainLight.position.set(78.5,84,-68.5)
 projectorGlow.position.set(115,11,-56)
 scene.add(mainLight,projectorGlow)
 // Local fill for the vanity: the mirror wall blocks the room's sun from this angle.
@@ -98,6 +97,9 @@ installKeepsakes(get('Vanity_treasures'),get('Bedtime_doll'))
 const noise=get('NoiseMachine').children[1];noise.material=noise.material.clone()
 const dome=get('Star_dome'),slider=get('Star_switch'),apertures=get('Star_apertures')
 const shade=get('Lamp_shade'),globe=get('Ceiling_globe'),plate=get('Entry_switch')
+// The globe, cage and stem form one light source. Keep them out of every shadow map.
+get('Pendant').traverse(part=>{part.castShadow=false})
+globe.getWorldPosition(mainLight.position)
 const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
 for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
 const stars=installStars(room,dome)
@@ -152,7 +154,7 @@ function followSpell(){
 }
 orbit.addEventListener('start',()=>shot=null)
 castButton.onclick=()=>cast()
-const keys=['Trundle','Closet','Flower lid','Pink noise','Night','Pendant','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
+const keys=['Trundle','Closet','Flower lid','Pink noise','Night','Stars','Lamp','Main light'],active=keys.map(()=>false),values=keys.map(()=>0)
 const buttons=keys.map((k,i)=>{let el=document.createElement('button');el.textContent=k;el.setAttribute('aria-pressed',false);el.onclick=()=>toggle(i);animations.append(el);return el})
 function windowsView(){
  shot=null
@@ -311,9 +313,8 @@ if(!dirty && !swaying && !flowing && !flying)return
 r.shadowMap.autoUpdate=dirty || flying
 sun.shadow.autoUpdate=vanityLight.shadow.autoUpdate=dirty
 dirty=false
-let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
+let [t,c,f,p,n,star,reading,main]=values.map(v=>v*v*(3-2*v))
 get('Trundle').position.z=-113+46.5*t;get('ClosetDoor1').rotation.y=-.91*c;get('ClosetDoor-1').rotation.y=.81*c;get('FlowerLid').position.y=13+8*f
-get('Pendant').visible=!!h
 get('WallWest').visible=cam.position.x>78;get('WallEast').visible=cam.position.x<78;get('WallNorth').visible=get('Dream_catcher').visible=cam.position.z>-68;get('WallSouth').visible=get('Mirror').visible=cam.position.z< -68
 pink.intensity=325*p;noise.material.color.set(0xfff4fc).lerp(new T.Color(0xff2181),p);noise.material.emissive.set(0xff128a).multiplyScalar(p*1.7)
 vanityLight.intensity=178*(1-.97*n);lamp.intensity=1490*reading
