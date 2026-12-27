@@ -18,7 +18,7 @@ The camera follows the wand as it rises, then pulls back to show the trails and 
 
 Tap the snow globe beside the pickle on the vanity or press **Floor is lava**. Glowing lava rises over the floor, and the projector and vanity chair bob before sinking. Tap again or use **Reset view** to watch the lava spiral down the center drain and see both objects return. Reduce Motion switches directly between the two floor states.
 
-Open the **Closet** to see Tinker Bell fly out, spin through the air, look around, and leave a golden trail as she flies away.
+Press **Fairies** or open the flower box to release three tiny fairies. Pink visits the pickle, purple checks on the bedtime doll, and gold dips toward the unicorn. Each lights up nearby objects and leaves a trail of matching dust. Press **Fairies** again after they leave to replay the visit.
 
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 

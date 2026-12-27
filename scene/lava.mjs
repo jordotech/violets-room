@@ -11,7 +11,7 @@ float poolEdge(vec2 p){
  vec2 q=p/vec2(78.5,68.5);
  float a=atan(q.y,q.x+.0001);
  float retreat=pow(smoothstep(.04,1.,draining),.86);
- float lobes=.065*sin(3.*a+.45*lavaTime)+.031*cos(7.*a-.33*lavaTime);
+ float lobes=.065*sin(3.*a+.7*draining)+.031*cos(7.*a-.5*draining);
  return mix(1.58,.061,retreat)+sin(retreat*3.14159)*lobes-length(q);
 }
 
@@ -26,7 +26,7 @@ float poolHeight(vec2 p){
  surface+=(waves-.65*(1.-smoothstep(0.,3.,wall)))*fill*(1.-.84*draining);
  float throat=mix(.0029,.012,smoothstep(.4,.9,draining));
  float funnel=exp(-distanceToDrain*distanceToDrain*throat);
- surface-=(surface+.39)*funnel*smoothstep(0.,.15,draining);
+ surface-=(surface+.39)*funnel*smoothstep(0.,.75,draining);
  surface-=2.*smoothstep(.94,1.,draining);
  return mix(-.28,surface,wet);
 }
@@ -59,7 +59,8 @@ vec3 moltenFloor(){
  float r=length(lavaPosition);
  float a=atan(lavaPosition.y,lavaPosition.x+.0001);
  float swirl=smoothstep(0.,.32,draining);
- float turn=swirl*(6.5/(1.+.085*r)+.74*lavaTime);
+ // Wind inward at a rate determined only by drain progress.
+ float turn=draining*(2.8+2.2/(1.+.055*r));
  mat2 twist=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
  vec2 p=twist*lavaPosition*.085/max(.44,1.-draining*.56);
  p+=vec2(.058,-.039)*lavaTime;
@@ -71,7 +72,7 @@ vec3 moltenFloor(){
  vec3 crust=mix(vec3(.061,.008,.004),vec3(.24,.035,.009),ripples);
  vec3 molten=mix(vec3(1.,.112,.008),vec3(1.,.64,.07),ripples);
  vec3 lava=mix(mix(crust,vec3(.69,.068,.007),rim),molten,hot);
- float currents=.5+.5*sin(4.*a+18.*log(1.+r*.065)+3.4*lavaTime);
+ float currents=.5+.5*sin(4.*a+18.*log(1.+r*.065)+3.4*draining);
  lava=mix(lava,molten,pow(currents,5.)*.47*swirl);
  float lip=(1.-smoothstep(.023,.105,poolEdge(lavaPosition)))*smoothstep(.055,.34,draining);
  float sideDepth=smoothstep(0.,6.6,lavaHeight);
@@ -284,7 +285,7 @@ export function createLava(room,foundation,rugs,props,reducedMotion){
     return changed
    }
    if(!active && !level){solidsChanged=false;return false}
-   lavaTime.value+=elapsed
+   lavaTime.value+=elapsed*(active?1:.22)
    age+=elapsed
    if(active){
     level=Math.min(1,level+elapsed/2.65)

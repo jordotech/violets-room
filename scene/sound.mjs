@@ -39,11 +39,12 @@ export function createSpellSound(track,button,spell,effects){
    update()
    play()
   },
-  sync(){
-   // Catch up after a slow frame or interrupted playback without constant seeks.
-   if(!track.paused && !track.seeking && Math.abs(track.currentTime-spell.time)>.22){
-    track.currentTime=spell.time
+  animationDelta(elapsed){
+   // Let the recording run continuously. A delayed render catches up to the sound.
+   if(!track.paused && !track.ended && !waiting && !muted){
+    return Math.max(0,track.currentTime-spell.time)
    }
+   return elapsed
   },
   pause,play,
   stop(){

@@ -170,15 +170,20 @@ const windowsButton=document.createElement('button')
 windowsButton.textContent=windowsButton.dataset.toy='Windows'
 windowsButton.onclick=windowsView
 document.querySelector('nav').append(windowsButton)
+const fairyButton=document.createElement('button')
+fairyButton.textContent='Fairies'
+fairyButton.onclick=()=>{
+ if(!active[2])toggle(2)
+ else fairyPending=true
+}
+document.querySelector('nav').append(fairyButton)
 function toggle(i){
  if(i<2 || i===3)shot=null
  active[i]=!active[i]
  effects.action(keys[i],active[i])
  buttons[i].setAttribute('aria-pressed',active[i])
- if(i===1){
-  fairyPending=active[i]
-  if(active[i])view(315,-172)
- }
+ if(i===1 && active[i])view(315,-172)
+ if(i===2)fairyPending=active[i]
  if(i===3 && active[i])view(175,-310,1.35)
  if(i===0 && active[i])view(-172,320)
  if(i===4)document.body.classList.toggle('night',active[i])
@@ -253,9 +258,8 @@ function loop(now){
 requestAnimationFrame(loop)
 const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed),animationStep=Math.min(.14,elapsed);last=now
 if(spell.active && !document.hidden){
- spell.step(animationStep)
- if(spell.active)sound.sync()
- else sound.stop()
+ spell.step(sound.animationDelta(animationStep))
+ if(!spell.active)sound.stop()
  if(shot)followSpell()
  castButton.disabled=spell.active
  dirty=true
@@ -271,14 +275,16 @@ values.forEach((v,i)=>{
 const swaying=!document.hidden && breeze(animationStep,cam,curtains.closed,sunlight.visible(cam))
 const flowing=!document.hidden && lava.step(animationStep)
 if(flowing && lava.solidsChanged)dirty=true
-if(fairyPending && values[1]>.66 && !document.hidden){
+if(fairyPending && values[2]===1 && !document.hidden){
  fairyPending=false
  fairy.start()
 }
 const flying=!document.hidden && fairy.step(animationStep)
+fairyButton.disabled=fairyPending || fairy.active
 if(!dirty && !swaying && !flowing && !flying)return
 // Animated effects can render without refreshing the room's shadow maps.
-r.shadowMap.autoUpdate=dirty
+r.shadowMap.autoUpdate=dirty || flying
+sun.shadow.autoUpdate=vanityLight.shadow.autoUpdate=dirty
 dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
 get('Trundle').position.z=-113+46.5*t;get('ClosetDoor1').rotation.y=-.91*c;get('ClosetDoor-1').rotation.y=.81*c;get('FlowerLid').position.y=13+8*f

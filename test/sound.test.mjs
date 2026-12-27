@@ -23,8 +23,8 @@ test('tap starts sound immediately, mute and unmute follow the current flourish'
  spell.time=4.5
  button.onclick()
  assert.deepEqual(track.starts,[0,4.5])
- spell.time=6.8
- sound.sync()
+ track.currentTime=6.8
+ assert.ok(Math.abs(sound.animationDelta(.14)-2.3)<1e-10)
  assert.equal(track.currentTime,6.8)
  sound.stop()
  assert.ok(track.paused)
