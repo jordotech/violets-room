@@ -10,6 +10,7 @@ import {createSunlight} from './sunlight.mjs'
 import {createCurtains} from './curtains.mjs'
 import {createLava} from './lava.mjs'
 import {createFairy} from './fairy.mjs'
+import {installKeepsakes} from './keepsakes.mjs'
 import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
 import data from './room.glb'
@@ -93,6 +94,7 @@ scene.add(sky,sun,sun.target,pink,lamp,vanityLight)
 new GLTFLoader().parse(data.buffer,'',({scene:room})=>{
 scene.add(room);const get=n=>room.getObjectByName(n)
 room.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
+installKeepsakes(get('Vanity_treasures'),get('Bedtime_doll'))
 const noise=get('NoiseMachine').children[1];noise.material=noise.material.clone()
 const dome=get('Star_dome'),slider=get('Star_switch'),apertures=get('Star_apertures')
 const shade=get('Lamp_shade'),globe=get('Ceiling_globe'),plate=get('Entry_switch')
@@ -183,7 +185,8 @@ lavaButton.onclick=toggleLava
 animations.append(lavaButton)
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,2.42,40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
- ['Hello',79,65,0,0,-360,10.5,40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
+ ['Hello',79,65,0,0,-360,10.5,40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85],
+ ['Snow globe',63,26,-15,-35,-440,40,94],['Baby',58.5,30,-111,175,25,11,435]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
  button.onclick=()=>{shot=null;orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
  cameraViews.append(button)

@@ -16,6 +16,8 @@ Tap the wand or its flower stand, or press **Magic** to cast with sound. Success
 
 The camera follows the wand as it rises, then pulls back to show the trails and falling sparkles. Drag to take over the view. Use **Reset view** to end the spell early, or wait about 13 seconds to cast again.
 
+Choose **Camera** and select **Snow globe** for the kimono figurine or **Baby** for the sleeping doll. The viewer builds both models in `scene/keepsakes.mjs` using the positions of the Blender placeholders.
+
 Tap the snow globe beside the pickle on the vanity or press **Floor is lava**. Glowing lava rises over the floor, and the projector and vanity chair bob before sinking. Tap again or use **Reset view** to watch the lava spiral down the center drain and see both objects return. Reduce Motion switches directly between the two floor states.
 
 Press **Fairies** or open the flower box to release three tiny fairies. Pink visits the pickle, purple checks on the bedtime doll, and gold dips toward the unicorn. Each lights up nearby objects and leaves a trail of matching dust. Press **Fairies** again after they leave to replay the visit.
