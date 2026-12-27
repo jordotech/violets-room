@@ -94,6 +94,9 @@ test('both sides of the oak have staggered flashes that pause with the breeze',a
  wall.add(tree)
  const update=createFireflies(tree,clock)
  const flies=wall.getObjectByName('Fireflies').geometry.getAttribute('glow')
+ update(1,0)
+ assert.equal(flies.count,12)
+ assert.equal(Array.from({length:flies.count},(_,i)=>flies.getX(i)).filter(x=>x<0).length,6)
  const peak=new Array(flies.count).fill(0)
  const low=new Array(flies.count).fill(1)
  for(let frame=0;frame<150;frame++){

@@ -89,12 +89,10 @@ export function createBreeze(tree,panes,reducedMotion,clock={value:0}){
 // Small clearings around the oak, in inches relative to its trunk. Vary depth
 // so leaves can hide a glow and the lights move past each other on orbit.
 const clearings=[
- [-42,63,32],[-28,35,19],[-37,51,39],[-23,66,24],
- [-45,32,27],[-30,52,35],[-39,42,18],[-26,24,34],
- [-40,57,21],[-24,39,42],[-34,30,46],[-22,51,23],
- [25,48,23],[42,28,36],[38,61,26],[27,26,27],
- [45,55,33],[36,39,19],[23,62,37],[44,39,31],
- [29,53,43],[39,24,25],[22,38,20],[41,47,38]
+ [-40,57,21],[-28,35,19],[-42,63,32],
+ [-23,66,24],[-39,42,18],[-26,24,34],
+ [25,48,23],[38,61,26],[27,26,27],
+ [36,39,19],[23,62,37],[44,39,31]
 ]
 
 export function createFireflies(tree,clock){
