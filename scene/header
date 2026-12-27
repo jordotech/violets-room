@@ -52,15 +52,30 @@ footer{
 #drawerToggle{display:flex;align-items:center;gap:7px;padding:0 16px}
 #drawerToggle[aria-expanded=true] svg{transform:rotate(180deg)}
 nav{
- width:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;
+ --pane-top:#fff9f296;--pane-bottom:#ffebe44d;--pane-rim:#fff9f2bf;
+ --tile:#fff8f049;--tile-rim:#ffffff86;
+ width:100%;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px;
  padding:8px;border-radius:24px;pointer-events:none;
+ border-color:var(--pane-rim);background:linear-gradient(162deg,var(--pane-top),var(--pane-bottom));
+ box-shadow:inset 0 1px 0 #ffffff70,0 9px 24px #391e2c26;
+ backdrop-filter:blur(18px) saturate(132%);-webkit-backdrop-filter:blur(18px) saturate(132%);
  max-height:50vh;overflow:auto;overscroll-behavior:contain
 }
-nav button{font-size:12.5px;padding:0 3px;border-radius:16px;overflow-wrap:normal}
+.night nav{
+ --pane-top:#4b3e657d;--pane-bottom:#1d153171;--pane-rim:#f4deff4f;
+ --tile:#ead8ff20;--tile-rim:#fff3ff3c;
+ box-shadow:inset 0 1px 0 #ffffff24,0 9px 24px #10071e60
+}
+nav button{
+ font-size:12.5px;padding:0 3px;border-radius:15px;
+ background-color:var(--tile);border:1px solid var(--tile-rim)
+}
+nav button[aria-pressed=true]{border-color:transparent}
 @media(hover:hover){button:hover:not(:disabled){filter:brightness(.93)}.night button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ffffff70}}
 @container (max-width:810px){nav{padding:6px;gap:4px}nav button{font-size:12px}}
-@container (max-width:660px){nav{grid-template-columns:repeat(5,1fr)}}
-@container (max-width:350px){nav{gap:3px;padding:4px}nav button{font-size:11px;padding:0 1px}}
+@container (max-width:660px){nav{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@container (max-width:470px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container (max-width:350px){nav{gap:3px;padding:4px}nav button{font-size:10px;padding:0;letter-spacing:-.2px}}
 @media(max-width:560px),(max-height:540px){
  header{font-size:11px}
  h1{font-size:23px}
@@ -77,8 +92,8 @@ nav button{font-size:12.5px;padding:0 3px;border-radius:16px;overflow-wrap:norma
  header small{display:none}
  nav{padding:4px;gap:3px}
  @container (min-width:546px) and (max-width:660px){
-  nav{grid-template-columns:repeat(10,1fr)}
-  nav button{font-size:11px;padding:0;letter-spacing:-.2px}
+  nav{grid-template-columns:repeat(11,minmax(0,1fr))}
+  nav button{font-size:10px;padding:0;letter-spacing:-.2px}
  }
 }
 @media(max-height:540px) and (min-width:560px) and (min-aspect-ratio:3/2){

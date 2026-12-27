@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {createSpellEffects,spellColors} from './spell-effects.mjs'
 
 const V=T.Vector3, tau=2*Math.PI
 const {lerp}=T.MathUtils
@@ -105,8 +106,12 @@ function makeDust(){
     float flare=pow(max(0.,1.-sqrt(abs(p.x))*.76-sqrt(abs(p.y))*.76),4.);
     float star=detail.y;
     float a=star<0.?exp(-4.7*r*r):exp(-14.*r*r)+star*flare*2.7;
-    vec3 blue=mix(vec3(.09,.48,1.),vec3(.47,.94,1.),detail.z);
-    vec3 color=mix(blue,vec3(1.,.98,.91),smoothstep(.59,1.8,a));
+    vec3 ink=mix(vec3(.09,.48,1.),vec3(.47,.94,1.),min(detail.z,1.));
+    if(detail.z>=2.){
+     vec3 hue=clamp(abs(mod((detail.z-2.)*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);
+     ink=mix(vec3(.28),vec3(1.),hue);
+    }
+    vec3 color=mix(ink,vec3(1.,.98,.91),smoothstep(.59,1.8,a));
     gl_FragColor=vec4(color,min(1.,a)*detail.x*(1.-smoothstep(.78,1.,r)));
    }`
  })
@@ -162,10 +167,12 @@ export function createSpell(room,scene){
  const effects=new T.Group(),light=new T.PointLight(0x6edfff,0,80,2)
  effects.name='Wish';effects.visible=false
  const dust=makeDust(),dot=dust.dot
- effects.add(dust.points);scene.add(effects,light)
+ const variants=createSpellEffects()
+ effects.add(dust.points,variants.group);scene.add(effects,light)
  const rand=randomSource(),point=new V(),axis=new V(),spin=new T.Quaternion()
  const center=new V(77,58,-58),restAngle=wand.rotation.y
  let time=0,active=false,landings=[],yaw=.72
+ let variant=0,nextVariant=0
  function pose(t){
   const rise=smooth(.25,1.72,t),back=smooth(7.45,9.6,t)
   const airborne=rise*(1-back)
@@ -177,7 +184,10 @@ export function createSpell(room,scene){
    nod+=bell(t,at,.15)
   })
   const paint=smooth(3.45,3.8,t)*(1-smooth(6.6,7.3,t))
-  tilt+=paint*.78*Math.sin((t-3.65)*5.1)
+  if(variant===1)tilt+=paint*1.12*Math.cos((t-3.56)*2.6)
+  else if(variant===2)tilt+=paint*1.15*Math.sin((t-3.7)*1.8)
+  else if(variant===3)nod+=paint*.8*Math.sin((t-3.4)*5)
+  else tilt+=paint*.78*Math.sin((t-3.65)*5.1)
   const scaleUp=1+airborne*(.62+.1*nod+.23*bell(t,burst,.22))
   wand.scale.copy(scale).multiplyScalar(scaleUp)
   wand.position.lerpVectors(home,center,out)
@@ -210,10 +220,18 @@ export function createSpell(room,scene){
  function start(angle=.72){
   if(active)return false
   yaw=angle;active=true;time=0;effects.visible=true
+  variant=nextVariant
+  nextVariant=(nextVariant+1)%spellColors.length
+  light.color.setHex(spellColors[variant])
+  lit.emissive.setHex(variant?spellColors[variant]:0x56dfff)
   gem.material=lit
   trace.length=0
   for(let i=0;i<=230;i++)trace.push(pose(i/30).clone())
   for(const stroke of strokes){
+   if(variant){
+    if(stroke.mesh)stroke.mesh.visible=false
+    continue
+   }
    stroke.curve.points[0].copy(pose(stroke.at))
    stroke.curve.updateArcLengths()
    if(stroke.mesh){
@@ -224,11 +242,13 @@ export function createSpell(room,scene){
    effects.add(stroke.mesh)
    stroke.samples=flecks.map(f=>stroke.curve.getPointAt(f.u))
   }
+  if(variant)variants.start(variant,pose)
   pose(0)
   return true
  }
  function cancel(){
   active=false;time=0;effects.visible=false;light.intensity=0;landings=[]
+  variants.stop()
   wand.position.copy(home);wand.quaternion.copy(rest);wand.scale.copy(scale)
   wand.updateMatrixWorld(true);gem.material=enamel
  }
@@ -243,15 +263,21 @@ export function createSpell(room,scene){
   lit.emissiveIntensity=charge*(.65+pulse)
   light.intensity=charge*(570+1000*pulse)
   light.position.copy(tipPos)
-  dot(tipPos.x,tipPos.y,tipPos.z,28+pulse*19,.68*charge,-1)
-  dot(tipPos.x,tipPos.y,tipPos.z,14+pulse*22,.96*charge,5,1)
+  const tint=[1,2.43,2.84,2.11][variant]
+  dot(tipPos.x,tipPos.y,tipPos.z,28+pulse*19,.68*charge,-1,tint)
+  dot(tipPos.x,tipPos.y,tipPos.z,14+pulse*22,.96*charge,5,tint)
   for(let i=0;i<98;i++){
    const f=flecks[i],a=t-.79*f.u
    if(a<0 || a>7.55)continue
    const p=trace[Math.round(a*30)]
    const jitter=(.35+f.r*4.7)*f.u
    dot(p.x+jitter*Math.sin(f.phase),p.y-4*f.u*f.u,p.z+jitter*Math.cos(f.phase),
-       1.4+5*f.bright,charge*(1-f.u),i%5===0?5:0,f.bright)
+       1.4+5*f.bright,charge*(1-f.u),i%5===0?5:0,variant?tint:f.bright)
+  }
+  if(variant){
+   variants.step(variant,t,tipPos,dot)
+   dust.finish()
+   return
   }
   for(const {mesh,curve,at,duration,samples} of strokes){
    const age=(t-at)/duration
@@ -294,6 +320,8 @@ export function createSpell(room,scene){
   }
   dust.finish()
  }
+ const blueGlow=new T.Color(0x8199ff)
  return {effects,start,step,cancel,get active(){return active},get time(){return time},
+  get color(){return variant?light.color:blueGlow},
   get glow(){return smooth(0,1.45,time)*(1-smooth(11.4,end,time))}}
 }

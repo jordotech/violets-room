@@ -57,5 +57,5 @@ export function installStars(room,dome) {
         #include <opaque_fragment>`)
     }
   }
-  return power
+  return {power,origin:origin.value}
 }

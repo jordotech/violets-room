@@ -8,6 +8,8 @@ import {createRoomSounds} from './room-sounds.mjs'
 import {installOak,createBreeze,createFireflies} from './oak.mjs'
 import {createSunlight} from './sunlight.mjs'
 import {createCurtains} from './curtains.mjs'
+import {createLava} from './lava.mjs'
+import {createFairy} from './fairy.mjs'
 import reel from '../assets/room.wav'
 import wandAudio from '../assets/wand.mp3'
 import data from './room.glb'
@@ -50,6 +52,7 @@ document.addEventListener('keydown',e=>{
 })
 resize()
 const sky=new T.HemisphereLight(0xfff6ed,0xffd1ca,2.1),sun=new T.DirectionalLight(0xffebcc,2),pink=new T.PointLight(0xff2181,0,42),lamp=new T.PointLight(0xffb45b,0,75)
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 sun.position.set(42,280,32);sun.target.position.copy(center);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:550});sun.shadow.normalBias=.16
 pink.position.set(96,29,-19);lamp.position.set(149,13,-73)
 const mainLight=new T.PointLight(0xffe5bd,0,205,2),projectorGlow=new T.PointLight(0x246dff,0,26,2)
@@ -75,6 +78,8 @@ const rockers=plate.children.filter(o=>o.name.startsWith('Rocker'))
 for(const part of [dome,shade,globe,apertures])part.material=part.material.clone()
 const stars=installStars(room,dome)
 const spell=createSpell(room,scene),castButton=document.querySelector('#magic')
+const fairy=createFairy(scene,reducedMotion)
+let fairyPending=false
 const effects=createRoomSounds(reel)
 const panes=[get('Window1'),get('Window2')]
 const curtains=createCurtains(panes.map(w=>w.children.filter(o=>o.name.startsWith('Drape'))))
@@ -82,8 +87,10 @@ const oak=get('Garden_oak')
 const daylight=installOak(oak,panes)
 const windClock={value:0}
 const fireflies=createFireflies(oak,windClock)
-const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),matchMedia('(prefers-reduced-motion: reduce)'),windClock)
+const breeze=createBreeze(oak,panes.map(w=>w.getObjectByName('Sky')),reducedMotion,windClock)
 const sunlight=createSunlight(oak,panes,['Foundation','Storybook_rug','Rug_fauna','Trundle','Play_mat','Beanbag'].map(get),windClock)
+const projector=get('Projector'),projectorHome=projector.position.y
+const lava=createLava(room,get('Foundation'),['Storybook_rug','Rug_fauna'].map(get),[projector,get('Chair')],reducedMotion)
 const sound=createSpellSound(new Audio(wandAudio),document.querySelector('#sound'),spell,effects)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)sound.pause()
@@ -141,6 +148,17 @@ function drawCurtains(index){
 }
 curtainButton.onclick=()=>drawCurtains()
 document.querySelector('nav').append(curtainButton)
+const lavaButton=document.createElement('button')
+lavaButton.textContent='Floor is lava'
+function setLava(active){
+ lava.set(active)
+ lavaButton.setAttribute('aria-pressed',active)
+ dirty=true
+}
+function toggleLava(){setLava(lavaButton.getAttribute('aria-pressed')!=='true')}
+lavaButton.setAttribute('aria-pressed','false')
+lavaButton.onclick=toggleLava
+document.querySelector('nav').append(lavaButton)
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
  ['Sloths',65.5,72,-135,0,360,2.42,40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
  ['Hello',79,65,0,0,-360,10.5,40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
@@ -157,18 +175,23 @@ function toggle(i){
  active[i]=!active[i]
  effects.action(keys[i],active[i])
  buttons[i].setAttribute('aria-pressed',active[i])
- if(i===1 && active[i])view(315,-172)
+ if(i===1){
+  fairyPending=active[i]
+  if(active[i])view(315,-172)
+ }
  if(i===3 && active[i])view(175,-310,1.35)
  if(i===0 && active[i])view(-172,320)
  if(i===4)document.body.classList.toggle('night',active[i])
 }
 document.querySelector('#reset').onclick=()=>{
  shot=null;effects.reset();spell.cancel();sound.stop();castButton.disabled=false
+ fairyPending=false;fairy.cancel()
  active.fill(false)
  for(const button of buttons)button.setAttribute('aria-pressed',false)
  document.body.classList.remove('night')
  curtains.reset()
  curtainButton.setAttribute('aria-pressed','false')
+ setLava(false)
  dirty=true;view(264,291)
 }
 // Use the same controls for the 3D objects and keyboard-accessible buttons.
@@ -187,6 +210,7 @@ bindControl('Stars','Projector')
 bindControl('Lamp','Reading_lamp')
 bindControl('Main light','Entry_switch','Pendant')
 for(const name of ['Magic_wand','Wand_rest'])targets.set(get(name),'cast')
+targets.set(get('Vanity_treasures'),'lava')
 panes.forEach((w,index)=>{
  for(const part of w.children){
   // Ignore the wall sections above and below the opening. Include the sash,
@@ -214,6 +238,7 @@ function pickControl(e){
 listenForTap(r.domElement,e=>{
  const control=pickControl(e)
  if(control==='cast')cast()
+ else if(control==='lava')toggleLava()
  else if(control?.window!==undefined)drawCurtains(control.window)
  else if(control!==undefined)toggle(control)
 })
@@ -226,26 +251,33 @@ const layout=new ResizeObserver(()=>{resize();dirty=true})
 for(const box of [canvas,toolbar,drawer.parentElement])layout.observe(box)
 function loop(now){
 requestAnimationFrame(loop)
-const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed);last=now
+const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed),animationStep=Math.min(.14,elapsed);last=now
 if(spell.active && !document.hidden){
- spell.step(Math.min(elapsed,.14))
+ spell.step(animationStep)
  if(spell.active)sound.sync()
  else sound.stop()
  if(shot)followSpell()
  castButton.disabled=spell.active
  dirty=true
 }
-if(curtains.step(Math.min(.14,elapsed)))dirty=true
+if(curtains.step(animationStep))dirty=true
 values.forEach((v,i)=>{
  const d=Number(active[i])-v
  if(!d)return
  dirty=true
- const step=i<3?Math.min(.14,elapsed)*[.79,1.15,1.45][i]:dt*1.32
+ const step=i<3?animationStep*[.79,1.15,1.45][i]:dt*1.32
  values[i]+=Math.sign(d)*Math.min(Math.abs(d),step)
 })
-const swaying=!document.hidden && breeze(Math.min(.14,elapsed),cam,curtains.closed,sunlight.visible(cam))
-if(!dirty && !swaying)return
-// Only the small oak projection changes on breeze-only frames.
+const swaying=!document.hidden && breeze(animationStep,cam,curtains.closed,sunlight.visible(cam))
+const flowing=!document.hidden && lava.step(animationStep)
+if(flowing && lava.solidsChanged)dirty=true
+if(fairyPending && values[1]>.66 && !document.hidden){
+ fairyPending=false
+ fairy.start()
+}
+const flying=!document.hidden && fairy.step(animationStep)
+if(!dirty && !swaying && !flowing && !flying)return
+// Animated effects can render without refreshing the room's shadow maps.
 r.shadowMap.autoUpdate=dirty
 dirty=false
 let [t,c,f,p,n,h,star,reading,main]=values.map(v=>v*v*(3-2*v))
@@ -258,11 +290,14 @@ shade.material.emissive.set(0xffbd61).multiplyScalar(1.22*reading)
 mainLight.intensity=(5500+6200*n)*main
 globe.material.emissive.set(0xffdfaa).multiplyScalar(1.75*main)
 for(const rocker of rockers)rocker.rotation.x=.26*main-.13
-stars.value=star
+const starPower=star*lava.projectorLight
+stars.power.value=starPower
+if(starPower)dome.localToWorld(stars.origin.set(0,2.24,0))
 slider.position.y=.48*star
-dome.material.emissive.set(0x1643c9).multiplyScalar(.78*star)
-apertures.material.emissive.set(0x9ddfff).multiplyScalar(3*star)
-projectorGlow.intensity=235*star
+dome.material.emissive.set(0x1643c9).multiplyScalar(.78*starPower)
+apertures.material.emissive.set(0x9ddfff).multiplyScalar(3*starPower)
+projectorGlow.intensity=235*starPower
+projectorGlow.position.y=11+projector.position.y-projectorHome
 sky.intensity=2.1-1.33*n-.16*main*(1-n);sky.color.set(0xfff6ed).lerp(new T.Color(0x747be9),n);sun.intensity=2-1.76*n
 const filtered=curtains.closed*(1-n)
 sky.intensity*=1-.22*filtered
@@ -271,7 +306,7 @@ daylight(n)
 fireflies(n,curtains.closed)
 const glow=spell.glow
 if(glow>0){
- sky.color.lerp(new T.Color(0x8199ff),.61*glow)
+ sky.color.lerp(spell.color,.61*glow)
  sky.intensity*=1-.39*glow;sun.intensity*=1-.72*glow
  mainLight.intensity*=1-.48*glow
 }

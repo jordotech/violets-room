@@ -50,3 +50,20 @@ test('rain finds the actual exposed surfaces and avoids hidden furniture',()=>{
  assert.ok(heights.some(y=>y>=0 && y<1))
  assert.ok(heights.every(y=>y<27))
 })
+
+test('successive casts cycle through the four effects and reset clears each one',()=>{
+ const {spell,wand}=stage()
+ const home=wand.position.clone()
+ const dust=spell.effects.getObjectByName('Stardust')
+ for(const color of [0x8199ff,0x60ffb2,0xf59cff,0xffb359,0x8199ff]){
+  assert.ok(spell.start())
+  assert.equal(spell.color.getHex(),color)
+  assert.equal(spell.start(),false)
+  spell.step(6)
+  assert.ok(dust.geometry.drawRange.count>0)
+  assert.ok(wand.position.distanceTo(home)>10)
+  spell.cancel()
+  assert.ok(!spell.effects.visible)
+  assert.deepEqual(wand.position,home)
+ }
+})

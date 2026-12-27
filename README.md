@@ -12,9 +12,13 @@ Tap the sound machine or **Pink noise** to fade in continuous pink noise with th
 
 [Play the wand spell](https://jordotech.github.io/violets-room/#magic) · [Find the wand on the vanity](https://jordotech.github.io/violets-room/#vanity)
 
-Tap the wand or its flower stand, or press **Magic** to cast with sound. The speaker button mutes or restores the effects during the spell. The automatic preview starts silently until you tap the speaker or cast again.
+Tap the wand or its flower stand, or press **Magic** to cast with sound. Successive casts cycle through blue stardust, sweeping lasers, a rainbow ribbon and fireworks. The speaker button mutes or restores the effects during the spell. The automatic preview starts silently until you tap the speaker or cast again.
 
 The camera follows the wand as it rises, then pulls back to show the trails and falling sparkles. Drag to take over the view. Use **Reset view** to end the spell early, or wait about 13 seconds to cast again.
+
+Tap the snow globe beside the pickle on the vanity or press **Floor is lava**. Glowing lava rises over the floor, and the projector and vanity chair bob before sinking. Tap again or use **Reset view** to watch the lava spiral down the center drain and see both objects return. Reduce Motion switches directly between the two floor states.
+
+Open the **Closet** to see Tinker Bell fly out, spin through the air, look around, and leave a golden trail as she flies away.
 
 [Turn on the stars at night](https://jordotech.github.io/violets-room/#stars) · [Inspect the projector](https://jordotech.github.io/violets-room/#projector)
 
