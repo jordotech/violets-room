@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {RoomControls,listenForTap,configureRoomOrbit} from './gestures.mjs'
+import {RoomControls,listenForTap,configureRoomOrbit,frameRoom} from './gestures.mjs'
 import {installStars} from './stars.js'
 import {createSpell} from './magic.mjs'
 import {createSpellSound} from './sound.mjs'
@@ -21,8 +21,34 @@ const orbit=new RoomControls(cam,r.domElement),center=new T.Vector3(78,41,-68)
 orbit.target.copy(center);configureRoomOrbit(orbit)
 function view(x,z,zoom=1){orbit.target.copy(center);cam.position.copy(center).add(new T.Vector3(x,265,z));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update()}
 view(264,291)
-function resize(){const w=innerWidth,h=innerHeight;r.setSize(w,h);cam.right=139*Math.max(w/h,1);cam.left=-cam.right;cam.top=cam.right*h/w;cam.bottom=-cam.top;cam.updateProjectionMatrix()}
-onresize=resize;resize()
+const drawer=document.querySelector('#drawerToggle')
+const toolbar=document.querySelector('#toolbar'),controls=document.querySelector('#controls')
+const canvas=r.domElement
+function resize(){
+ const {clientWidth:w,clientHeight:h}=canvas
+ if(!w || !h)return
+ // CSS owns the display size. Writing the old pixel width back to the canvas
+ // can stretch the mobile viewport after a landscape-to-portrait rotation.
+ const ratio=r.getPixelRatio()
+ if(canvas.width!==Math.floor(w*ratio) || canvas.height!==Math.floor(h*ratio))r.setSize(w,h,false)
+ const header=toolbar.getBoundingClientRect(),tab=drawer.getBoundingClientRect()
+ // In short landscape layouts the controls sit at the sides of the room.
+ const side=tab.left>w/2
+ frameRoom(cam,w,h,side?header.top:header.bottom,h-(side?controls.getBoundingClientRect().top:tab.top))
+}
+function showControls(open){
+ toolbar.hidden=controls.hidden=!open
+ drawer.setAttribute('aria-expanded',open)
+ drawer.querySelector('span').textContent=open?'Hide controls':'Show controls'
+}
+drawer.onclick=()=>showControls(controls.hidden)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && !controls.hidden){
+  showControls(false)
+  drawer.focus()
+ }
+})
+resize()
 const sky=new T.HemisphereLight(0xfff6ed,0xffd1ca,2.1),sun=new T.DirectionalLight(0xffebcc,2),pink=new T.PointLight(0xff2181,0,42),lamp=new T.PointLight(0xffb45b,0,75)
 sun.position.set(42,280,32);sun.target.position.copy(center);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:550});sun.shadow.normalBias=.16
 pink.position.set(96,29,-19);lamp.position.set(149,13,-73)
@@ -101,7 +127,7 @@ function windowsView(){
  shot=null
  orbit.target.set(79,53,-5)
  cam.position.set(79,203,-455)
- cam.zoom=Math.min(2.28,2.15*Math.max(1,innerWidth/innerHeight))
+ cam.zoom=2.18
  cam.updateProjectionMatrix();orbit.update();dirty=true
 }
 const curtainButton=document.createElement('button')
@@ -116,8 +142,8 @@ function drawCurtains(index){
 curtainButton.onclick=()=>drawCurtains()
 document.querySelector('nav').append(curtainButton)
 for(const [label,x,y,z,dx,dz,zoom,dy=184] of [['Projector',115,6,-55,88,330,13,202],['Poster',0,59,-112,360,47,5.4,46],
- ['Sloths',65.5,72,-135,0,360,Math.min(5.7,2.42*Math.max(1,innerWidth/innerHeight)),40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
- ['Hello',79,65,0,0,-360,Math.min(14,10.5*Math.max(1,innerWidth/innerHeight)),40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
+ ['Sloths',65.5,72,-135,0,360,2.42,40],['Kitty',154,62,-70,-380,22,5.3],['Vanity',79,35,-13,14,-332,2.88,151],
+ ['Hello',79,65,0,0,-360,10.5,40],['Unicorn',132,12,-49,-350,118,5.8],['Bean bag',39,8,-19,110,-315,4.4],['Pickle',66.8,26.37,-20,105,-460,21.5,85]]){
  const button=document.createElement('button');button.textContent=label;button.dataset.toy=label
  button.onclick=()=>{shot=null;orbit.target.set(x,y,z);cam.position.copy(orbit.target).add(new T.Vector3(dx,dy,dz));cam.zoom=zoom;cam.updateProjectionMatrix();orbit.update();dirty=true}
  document.querySelector('nav').append(button)
@@ -194,7 +220,10 @@ listenForTap(r.domElement,e=>{
 r.domElement.addEventListener('pointermove',e=>{
  if(e.pointerType==='mouse' && !e.buttons)r.domElement.style.cursor=pickControl(e)===undefined?'grab':'pointer'
 })
-let last=0,dirty=true;orbit.addEventListener('change',()=>dirty=true);addEventListener('resize',()=>dirty=true)
+let last=0,dirty=true
+orbit.addEventListener('change',()=>dirty=true)
+const layout=new ResizeObserver(()=>{resize();dirty=true})
+for(const box of [canvas,toolbar,drawer.parentElement])layout.observe(box)
 function loop(now){
 requestAnimationFrame(loop)
 const elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.06,elapsed);last=now
@@ -258,7 +287,7 @@ if(location.hash==='#moonlight' || location.hash==='#fireflies'){
 if(location.hash==='#sunlight' || location.hash==='#moonlight'){
  orbit.target.set(73,4,-58)
  cam.position.set(138,404,133)
- cam.zoom=Math.min(2.45,2.05*Math.max(innerWidth/innerHeight,1))
+ cam.zoom=2.05
  cam.updateProjectionMatrix();orbit.update()
 }
 if(location.hash==='#fireflies')windowsView()

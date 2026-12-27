@@ -52,3 +52,14 @@ export function configureRoomOrbit(orbit){
   }
  })
 }
+
+// Keep the full canvas for gestures and close-ups. Offset its projection so
+// the target lands halfway between the title bar and the drawer at any zoom.
+export function frameRoom(camera,width,height,top,bottom){
+ const scale=Math.max(253/width,237/Math.max(1,height-top-bottom))
+ camera.right=width*scale/2
+ camera.left=-camera.right
+ camera.top=height*scale/2
+ camera.bottom=-camera.top
+ camera.setViewOffset(width,height,0,(bottom-top)/2,width,height)
+}

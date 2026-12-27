@@ -2,7 +2,7 @@
 
 [Explore the room](https://jordotech.github.io/violets-room/) · [See the poster](https://jordotech.github.io/violets-room/#poster) · [Four-color print](https://jordotech.github.io/violets-room/#kitty) · [Sloth garland](https://jordotech.github.io/violets-room/#sloths) · [Framed Hello!! print](https://jordotech.github.io/violets-room/#hello)
 
-A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
+A miniature bedroom built in Blender and viewed with Three.js. Drag to orbit, pinch or scroll to zoom, and select **Reset view** to return to the cutaway. Tap **Hide controls** or press Escape for an unobstructed view. **Show controls** brings the buttons back without resetting your view or the lights. Try **Trundle**, **Closet**, or **Pink noise**. The poster uses illustrated keepsakes.
 
 [Watch the sunlight on the rug](https://jordotech.github.io/violets-room/#sunlight) · [Watch the moonlight](https://jordotech.github.io/violets-room/#moonlight) · [Watch the fireflies](https://jordotech.github.io/violets-room/#fireflies) · [Look through the windows](https://jordotech.github.io/violets-room/#windows)
 
@@ -40,6 +40,8 @@ npm ci
 Set `BLENDER` to the Blender executable if it is installed outside the default macOS location. The build **overwrites** the saved scene, preview and published HTML. Save any manual Blender edits separately before running it.
 
 For touch controls, curtains, sounds and the wand spell, run `node --test test/*.test.mjs`. The tests exercise the same Three.js controls as the page, including multi-finger interruptions and off-center pinches. On a tablet, check portrait and landscape, pinch over a toy, drag away and back, then tap **Reset view**. The room should stay reachable and a gesture should never activate a toy.
+
+For layout checks, open the fireflies view at 1024 × 768, rotate to 768 × 1024 and back without reloading, and repeat with the controls hidden. Both windows should remain in view. Check that each curtain responds independently before and after rotation. Try 320 × 568 and 568 × 320 to cover the smallest layouts. The canvas fills the viewport through CSS. Keep the third argument of `setSize` false so an old inline width cannot enlarge the mobile viewport after rotation.
 
 The scene generator uses inches. Edit `scene/build.py` for layout, `scene/poster.py` for the lettering and shelf, `scene/pop_print.py` for the four-panel print, and `scene/gherkin.py` for the pickle. The script checks the closet, trundle, vanity, pickle and poster before bundling the viewer. The model and controls share object names in `scene/viewer.js`.
 

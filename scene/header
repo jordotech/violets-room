@@ -1,30 +1,100 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Violet’s Room</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Violet’s Room</title>
 <style>
-body{margin:0;background:radial-gradient(ellipse,#ffefe0,#ecd1c8);color:#543340;font:15px system-ui;overflow:hidden}body.night{background:radial-gradient(ellipse,#443966,#17152c);color:white}header{position:absolute;top:4%;left:4%;pointer-events:none}h1{font:italic 40px Georgia;margin:0 0 6px}footer{position:absolute;bottom:4%;width:100%;display:flex;justify-content:center}nav{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:0 12px}button{cursor:pointer;font:600 14px system-ui;padding:11px 16px;background:#fff8ee;border:0;border-radius:40px;color:#593843;box-shadow:0 2px 9px #38192214}button:hover{background:#ffdfde}button[aria-pressed=true]{background:#9a4162;color:white}#reset{position:absolute;right:4%;top:4%}@media(max-width:640px){button{font-size:12px;padding:10px}header{font-size:12px}h1{font-size:30px}}
-#loading{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center}canvas{display:block}nav{max-width:100%}
-@media(max-height:560px){h1{font-size:25px}header{font-size:12px}button{padding:8px 10px;font-size:12px}footer{bottom:2%}}
-footer,nav{pointer-events:none}
-button{pointer-events:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-canvas,header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@media(pointer:coarse){
- button{min-height:46px;min-width:46px}
- nav{gap:7px}
- footer{bottom:max(12px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+ --edge:clamp(8px,2.4vmin,24px);
+ --left:max(var(--edge),env(safe-area-inset-left));
+ --right:max(var(--edge),env(safe-area-inset-right));
+ --glass:#fff5ede0;--key:#fffaf3d9;--ink:#593843;--rim:#ffffff9c;
+ background:radial-gradient(ellipse,#ffefe0,#ecd1c8);color:#543340;font:13px system-ui;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
 }
-@media(pointer:coarse) and (min-width:740px) and (max-width:1500px){
- nav{display:grid;grid-template-columns:repeat(10,auto)}
- nav button{padding:10px clamp(3px,calc(3vw - 20px),16px)}
+body.night{
+ --glass:#302945c9;--key:#fff5ff18;--ink:#fff7fc;--rim:#fff3ff33;
+ background:radial-gradient(ellipse,#443966,#17152c);color:#fff7fc
 }
-@media(pointer:coarse) and (min-width:740px) and (max-width:860px){nav button{font-size:13px}}
-button[aria-pressed=mixed]{background:#f2bdd2}
-#actions{display:flex;position:absolute;top:4%;right:4%;gap:8px}
-#actions #reset{position:static}
-#sound{display:grid;place-items:center;padding:0;width:46px;background:#fff8ee;color:#593843}
-#sound:hover{background:#ffdfde}
+[hidden]{display:none!important}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#loading{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center}
+header,footer{position:absolute;left:var(--left);right:var(--right);pointer-events:none}
+header{top:max(var(--edge),env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:6px}
+header small{font-size:inherit}
+h1{font:italic clamp(26px,4vmin,38px)/1.12 Georgia,serif;margin:0 0 4px}
+button{
+ min-height:44px;min-width:44px;cursor:pointer;font:600 13px/1.12 system-ui;
+ background:var(--key);border:0;border-radius:22px;padding:0 14px;color:var(--ink);
+ pointer-events:auto;touch-action:manipulation
+}
+button:focus-visible{outline:3px solid #3c91e7;outline-offset:-3px}
+button:active{filter:brightness(.9)}
+button[aria-pressed=true]{background:#97385c;color:white}
+.night nav button[aria-pressed=true]{background:#f9b6d4;color:#4c1d3e}
+button[aria-pressed=mixed]{background:#f2bdd2;color:#57233d}
+#actions{display:flex;gap:6px}
+#actions button,#drawerToggle,nav{
+ border:1px solid var(--rim);background:var(--glass);
+ box-shadow:0 4px 18px #38192214;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+}
+#sound{display:grid;place-items:center;padding:0;width:44px;color:var(--ink)}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
-#magic{background:linear-gradient(120deg,#443078,#3358ad);color:white;box-shadow:inset 0 0 0 1px #b6d8ff99,0 2px 10px #38294833}
+#actions #magic{background:linear-gradient(120deg,#51358a,#3659ad);color:white}
 #magic span{color:#a5f5ff;font-size:1.16em;vertical-align:middle;margin-right:5px}
-#magic:disabled{cursor:default;background:linear-gradient(120deg,#568ad6,#7e4eb9);color:white}
-@media(max-width:520px){#actions{gap:4px;top:14px}#actions button{padding:8px}header{top:16px}header h1{font-size:24px;margin-bottom:20px}}
-@media(max-width:415px){#actions{top:64px}header h1{margin-bottom:4px}}
-</style><div id="loading" role="status">Opening Violet’s Room…</div><header><h1>Violet’s Room</h1>Drag to spin · Pinch or scroll to zoom</header><div id="actions"><button id="sound" aria-label="Room sounds" aria-pressed="true"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M15.5 9a4.6 4.6 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button><button id="magic" disabled><span aria-hidden="true">✦</span>Magic</button><button id="reset">Reset view</button></div><footer><nav></nav></footer><script>
+#actions #magic:disabled{cursor:default;background:linear-gradient(120deg,#568ad6,#7e4eb9)}
+footer{
+ bottom:max(var(--edge),env(safe-area-inset-bottom));max-width:948px;
+ margin:auto;display:grid;justify-items:center;gap:6px;container-type:inline-size
+}
+#drawerToggle{display:flex;align-items:center;gap:7px;padding:0 16px}
+#drawerToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+nav{
+ width:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:5px;
+ padding:8px;border-radius:24px;pointer-events:auto;
+ max-height:50vh;overflow:auto;overscroll-behavior:contain
+}
+nav button{font-size:12.5px;padding:0 3px;border-radius:16px;overflow-wrap:normal}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(.93)}.night button:hover:not(:disabled){box-shadow:inset 0 0 0 2px #ffffff70}}
+@container (max-width:810px){nav{padding:6px;gap:4px}nav button{font-size:12px}}
+@container (max-width:660px){nav{grid-template-columns:repeat(5,1fr)}}
+@container (max-width:350px){nav{gap:3px;padding:4px}nav button{font-size:11px;padding:0 1px}}
+@media(max-width:560px),(max-height:540px){
+ header{font-size:11px}
+ h1{font-size:23px}
+ #actions{gap:4px}
+ #actions button:not(#sound){padding:0 10px;font-size:12px}
+ footer{gap:4px}
+}
+@media(max-width:440px){
+ header{flex-direction:column;text-align:center}
+ h1{margin-bottom:1px}
+}
+@media(max-height:540px){
+ h1{margin:0}
+ header small{display:none}
+ nav{padding:4px;gap:3px}
+ @container (min-width:546px) and (max-width:660px){
+  nav{grid-template-columns:repeat(10,1fr)}
+  nav button{font-size:11px;padding:0;letter-spacing:-.2px}
+ }
+}
+@media(max-height:540px) and (min-width:560px) and (min-aspect-ratio:3/2){
+ #drawerToggle[aria-expanded=true]{justify-self:end}
+}
+</style>
+<div id="loading" role="status">Opening Violet’s Room…</div>
+<header id="toolbar">
+ <div><h1>Violet’s Room</h1><small>Drag to spin · Pinch or scroll to zoom</small></div>
+ <div id="actions"><button id="sound" aria-label="Room sounds" aria-pressed="true"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path class="waves" d="M15.5 9a4.6 4.6 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button><button id="magic" disabled><span aria-hidden="true">✦</span>Magic</button><button id="reset">Reset view</button></div>
+</header>
+<footer>
+ <button id="drawerToggle" aria-controls="toolbar controls" aria-expanded="true">
+  <span>Hide controls</span>
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 5-5 5 5"/></svg>
+ </button>
+ <nav id="controls" aria-label="Room controls"></nav>
+</footer>
+<script>
